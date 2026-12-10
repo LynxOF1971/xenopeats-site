@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Xeno · the furry desk robot</title>
+<meta name="description" content="Xeno is a small furry desk robot with a screen for a face. It shows your music, keeps your time and remembers your birthday. Works with the Xenopeats app for Android.">
+<meta name="theme-color" content="#0d1114">
+<link rel="icon" href="img/logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="img/xeno_dark.webp">
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="nav" id="nav">
+  <div class="nav__inner">
+    <a class="brand" href="#top" aria-label="Xenopeats home">
+      <img src="img/logo.svg" alt="" width="34" height="19">
+      <span>Xenopeats</span>
+    </a>
+    <nav class="nav__links" aria-label="Sections">
+      <a href="#faces">Faces</a>
+      <a href="#characters">Characters</a>
+      <a href="#friends">Friends</a>
+      <a href="#coats">Three coats</a>
+      <a href="#everyday">Everyday</a>
+    </nav>
+    <a class="btn btn--small btn--primary" href="https://lynxof1971.github.io/xeno/">Get the app</a>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- HERO -->
+  <section class="hero" id="top">
+    <div class="hero__glow" aria-hidden="true"></div>
+    <div class="wrap">
+      <div class="hero__grid">
+        <div class="hero__copy">
+          <h1 class="sr-only">Xeno</h1>
+          <svg class="wordmark" id="wordmark" viewBox="0 0 23 7" aria-hidden="true" shape-rendering="crispEdges"></svg>
+          <p class="eyebrow" data-reveal>Desk robot <i></i> Android app <i></i> Firmware 2.6</p>
+          <p class="hero__title" data-reveal>A furry friend<br>that lives on your desk.</p>
+          <p class="hero__lede" data-reveal>Xeno shows the song you are playing, keeps your time and remembers your birthday. Move closer and it looks right back at you.</p>
+          <div class="hero__actions" data-reveal>
+            <a class="btn btn--primary" href="https://lynxof1971.github.io/xeno/">
+              Get the Android app
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v10m0 0-4-4m4 4 4-4M4 17h12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </a>
+            <a class="btn btn--ghost" href="#faces">See its faces</a>
+          </div>
+          <dl class="hero__facts" data-reveal>
+            <div><dt>18</dt><dd>moods</dd></div>
+            <div><dt>4</dt><dd>characters</dd></div>
+            <div><dt>5</dt><dd>alarms</dd></div>
+          </dl>
+        </div>
+
+        <figure class="stage stage--hero" data-stage="0" data-parallax>
+          <img src="img/xeno_dark.webp" width="1200" height="1300" alt="Xeno, a white furry robot with small horns and a screen for a face, standing on a dark base with ice-blue crystals">
+          <canvas class="stage__face" aria-hidden="true"></canvas>
+          <figcaption class="stage__hint"><span class="dot"></span>Live · move your pointer, Xeno follows</figcaption>
+        </figure>
+      </div>
+    </div>
+    <a class="scroll-cue" href="#faces" aria-label="Scroll to faces"><span></span></a>
+  </section>
+
+  <!-- MARQUEE -->
+  <div class="ticker" aria-hidden="true">
+    <div class="ticker__track">
+      <span>Happy</span><span>Angry</span><span>Sad</span><span>Wow</span><span>Bored</span><span>Shy</span><span>Suspicious</span><span>In love</span><span>Cool</span><span>Starstruck</span><span>Singing</span><span>Electric</span><span>Rich</span><span>Dizzy</span><span>Asleep</span>
+      <span>Happy</span><span>Angry</span><span>Sad</span><span>Wow</span><span>Bored</span><span>Shy</span><span>Suspicious</span><span>In love</span><span>Cool</span><span>Starstruck</span><span>Singing</span><span>Electric</span><span>Rich</span><span>Dizzy</span><span>Asleep</span>
+    </div>
+  </div>
+
+  <!-- FACES -->
+  <section class="section" id="faces">
+    <div class="wrap">
+      <header class="section__head">
+        <p class="kicker" data-reveal>01 · Faces</p>
+        <h2 data-reveal>Eighteen moods.<br><span class="muted">One little screen.</span></h2>
+        <p class="section__lede" data-reveal>Xeno's face is a 128 × 64 screen. It squints when it is suspicious, sees stars when it is impressed and dozes off when you leave. Pick one and watch.</p>
+      </header>
+
+      <div class="moods" data-reveal>
+        <div class="oled oled--big">
+          <div class="oled__bezel">
+            <canvas id="moodScreen" aria-label="Xeno's screen" role="img"></canvas>
+          </div>
+          <div class="oled__meta">
+            <span id="moodName">Happy</span>
+            <span class="mono" id="moodIndex">01 / 15</span>
+          </div>
+        </div>
+        <div class="moods__list" id="moodList" role="listbox" aria-label="Moods"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CHARACTERS -->
+  <section class="section section--tint" id="characters">
+    <div class="wrap">
+      <header class="section__head section__head--split">
+        <div>
+          <p class="kicker" data-reveal>02 · Characters</p>
+          <h2 data-reveal>Four personalities.<br><span class="muted">Swap any time.</span></h2>
+        </div>
+        <p class="section__lede" data-reveal>Every character knows all eighteen moods and has words of its own. Choose one in the app and Xeno changes on the spot. Hover a card to say hello.</p>
+      </header>
+
+      <div class="cards">
+        <article class="card" data-char="xeno" data-reveal>
+          <div class="card__screen"><canvas></canvas></div>
+          <div class="card__body">
+            <h3>Xeno</h3>
+            <p>Square eyes. The original, curious about everything.</p>
+          </div>
+          <span class="card__tag mono">Since 1.0</span>
+        </article>
+        <article class="card" data-char="dash" data-reveal>
+          <div class="card__screen"><canvas></canvas></div>
+          <div class="card__body">
+            <h3>Dash</h3>
+            <p>One glowing line. Says a lot with very little.</p>
+          </div>
+          <span class="card__tag mono">Firmware 2.5</span>
+        </article>
+        <article class="card" data-char="mochi" data-reveal>
+          <div class="card__screen"><canvas></canvas></div>
+          <div class="card__body">
+            <h3>Mochi</h3>
+            <p>Round, soft eyes. Easily delighted.</p>
+          </div>
+          <span class="card__tag mono">Firmware 2.5</span>
+        </article>
+        <article class="card" data-char="luna" data-reveal>
+          <div class="card__screen"><canvas></canvas></div>
+          <div class="card__body">
+            <h3>Luna</h3>
+            <p>A cat, a little proud. Her slit eyes follow you.</p>
+          </div>
+          <span class="card__tag mono">Firmware 2.5</span>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- FRIENDS -->
+  <section class="section friends" id="friends">
+    <div class="wrap">
+      <header class="section__head section__head--split">
+        <div>
+          <p class="kicker" data-reveal>03 · Friends</p>
+          <h2 data-reveal>Two Xenos meet.<br><span class="muted">Now they are friends.</span></h2>
+        </div>
+        <p class="section__lede" data-reveal>Put two Xenos side by side and they swap friend codes by themselves; each owner just says yes in the app. Far apart? Share a friend link or QR code instead.</p>
+      </header>
+
+      <div class="pair" id="pair" data-reveal>
+        <figure class="stage stage--pair" data-stage="0" id="friendA">
+          <img src="img/xeno_dark.webp" width="1200" height="1300" alt="Xeno on the left">
+          <canvas class="stage__face" aria-hidden="true"></canvas>
+        </figure>
+        <svg class="pair__link" viewBox="0 0 400 100" preserveAspectRatio="none" aria-hidden="true"><path d="M8 92 Q200 -40 392 92"/></svg>
+        <div class="pair__mail" id="pairMail" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+        </div>
+        <figure class="stage stage--pair" data-stage="1" id="friendB">
+          <img src="img/moo_dark.webp" width="1200" height="1300" alt="Moo on the right">
+          <canvas class="stage__face" aria-hidden="true"></canvas>
+        </figure>
+        <p class="pair__status mono" id="pairStatus" aria-live="polite"><span class="dot"></span><span>Nearby</span></p>
+      </div>
+
+      <ul class="pair__facts">
+        <li data-reveal><span class="mono">Side by side</span><p>They find each other over Bluetooth and trade codes. No typing.</p></li>
+        <li data-reveal><span class="mono">Far away</span><p>Send a friend link or show a QR code, and it works the same.</p></li>
+        <li data-reveal><span class="mono">Messages</span><p>Notes land on your friend's Xeno with a little envelope, locked with keys only your phones hold.</p></li>
+        <li data-reveal><span class="mono">Up to three</span><p>Every Xeno can keep three friends close.</p></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- COATS -->
+  <section class="section coats" id="coats">
+    <div class="wrap coats__grid">
+      <div class="coats__copy">
+        <p class="kicker" data-reveal>04 · Three coats</p>
+        <h2 data-reveal>Same heart.<br><span class="muted">Your kind of fur.</span></h2>
+        <p class="section__lede" data-reveal>Tell the app which Xeno sits on your desk and its home screen shows that one, with a face that moves just like the real thing.</p>
+
+        <div class="segmented" role="tablist" aria-label="Choose a coat" data-reveal>
+          <button role="tab" aria-selected="true" data-coat="0">Xeno</button>
+          <button role="tab" aria-selected="false" data-coat="1">Moo</button>
+          <button role="tab" aria-selected="false" data-coat="2">Leafy</button>
+          <span class="segmented__thumb" aria-hidden="true"></span>
+        </div>
+
+        <p class="coats__note" id="coatNote" aria-live="polite">White fur and ice-blue crystals. The one from the poster.</p>
+      </div>
+
+      <figure class="stage stage--coats" data-stage="0" id="coatStage" data-reveal>
+        <img src="img/xeno_dark.webp" width="1200" height="1300" alt="Xeno with white fur">
+        <canvas class="stage__face" aria-hidden="true"></canvas>
+      </figure>
+    </div>
+  </section>
+
+  <!-- EVERYDAY -->
+  <section class="section section--tint" id="everyday">
+    <div class="wrap">
+      <header class="section__head section__head--split">
+        <div>
+          <p class="kicker" data-reveal>05 · Everyday</p>
+          <h2 data-reveal>Your phone's best bits,<br><span class="muted">right on your desk.</span></h2>
+        </div>
+        <p class="section__lede" data-reveal>The Xenopeats app keeps Xeno in the loop over Bluetooth, so the little things find you without picking up your phone.</p>
+      </header>
+
+      <div class="bento">
+        <article class="tile tile--wide" data-reveal>
+          <div class="tile__screen"><canvas data-mini="music"></canvas></div>
+          <div class="tile__text">
+            <h3>Music, at a glance</h3>
+            <p>The song title scrolls across Xeno's face. Play and pause from Xeno with any music app; double tap for the next song, triple tap for the one before.</p>
+          </div>
+        </article>
+
+        <article class="tile" data-reveal>
+          <div class="tile__screen"><canvas data-mini="clock"></canvas></div>
+          <div class="tile__text">
+            <h3>Always on time</h3>
+            <p>Set from your phone when it connects, every hour and whenever you change time zone.</p>
+          </div>
+        </article>
+
+        <article class="tile" data-reveal>
+          <div class="tile__screen"><canvas data-mini="call"></canvas></div>
+          <div class="tile__text">
+            <h3>Calls</h3>
+            <p>A buzzing phone while it rings, a timer while you talk. Works for ordinary and app calls.</p>
+          </div>
+        </article>
+
+        <article class="tile" data-reveal>
+          <div class="tile__screen"><canvas data-mini="alarm"></canvas></div>
+          <div class="tile__text">
+            <h3>Five alarms</h3>
+            <p>A soft melody that grows livelier. Xeno keeps them, so they ring even when your phone is away.</p>
+          </div>
+        </article>
+
+        <article class="tile" data-reveal>
+          <div class="tile__screen"><canvas data-mini="find"></canvas></div>
+          <div class="tile__text">
+            <h3>Find each other</h3>
+            <p>Find my Xeno makes it chirp and flash. Find phone rings your phone for 30 seconds, even on silent.</p>
+          </div>
+        </article>
+
+        <article class="tile" data-reveal>
+          <div class="tile__screen"><canvas data-mini="sleep"></canvas></div>
+          <div class="tile__text">
+            <h3>Rests when you do</h3>
+            <p>The screen goes dark after 5, 10 or 15 minutes without a touch. One tap wakes it.</p>
+          </div>
+        </article>
+
+        <article class="tile tile--wide tile--flip" data-reveal>
+          <div class="tile__screen"><canvas data-mini="birthday"></canvas></div>
+          <div class="tile__text">
+            <h3>Your birthday, remembered</h3>
+            <p>Xeno learns your name and birthday the first time you open the app, and when the day comes, it throws you a little party.</p>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- APP / CTA -->
+  <section class="section cta" id="app">
+    <div class="wrap cta__grid">
+      <div class="phone" data-reveal>
+        <div class="phone__screen">
+          <div class="phone__bar mono"><span id="phoneTime">9:41</span><span>Xeno · connected</span></div>
+          <figure class="stage stage--phone" data-stage="0">
+            <img src="img/xeno_dark.webp" width="1200" height="1300" alt="">
+            <canvas class="stage__face" aria-hidden="true"></canvas>
+          </figure>
+          <div class="phone__hello">
+            <p class="phone__greet" id="phoneGreet">Good evening</p>
+            <p class="phone__sub">Xeno is awake and listening</p>
+          </div>
+          <div class="phone__rows">
+            <div class="row"><span class="row__icon"><svg viewBox="0 0 20 20"><path d="M8 15.5V4.5l9-2v11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="5.5" cy="15.5" r="2.5" fill="currentColor"/><circle cx="14.5" cy="13.5" r="2.5" fill="currentColor"/></svg></span><span>Now playing on Xeno</span><span class="row__end mono">On</span></div>
+            <div class="row"><span class="row__icon"><svg viewBox="0 0 20 20"><circle cx="10" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 8v3.2l2 1.5M3.5 4.5l2.5-2M16.5 4.5l-2.5-2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span><span>Alarm</span><span class="row__end mono">7:30</span></div>
+            <div class="row"><span class="row__icon"><svg viewBox="0 0 20 20"><path d="M10 2.5 12.2 7l5 .7-3.6 3.5.8 5L10 13.8 5.6 16.2l.8-5L2.8 7.7l5-.7Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></span><span>Character</span><span class="row__end mono" id="phoneChar">Xeno</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="cta__copy">
+        <p class="kicker" data-reveal>06 · Xenopeats</p>
+        <h2 class="cta__title" data-reveal>Say hello<br>to Xeno.</h2>
+        <p class="section__lede" data-reveal>Pair once and Xeno belongs to your phone. The app brings Xeno's newest firmware with every update, and shows what changed the first time you open it.</p>
+        <div class="hero__actions" data-reveal>
+          <a class="btn btn--primary btn--large" href="https://lynxof1971.github.io/xeno/">
+            Download for Android
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v10m0 0-4-4m4 4 4-4M4 17h12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+        </div>
+        <p class="fine mono" data-reveal>App 3.8 <i></i> about 1 MB <i></i> Android 8 or newer <i></i> No iPhone version yet</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap footer__inner">
+    <a class="brand" href="#top"><img src="img/logo.svg" alt="" width="28" height="16"><span>Xenopeats</span></a>
+    <p>Made with fur and firmware.</p>
+    <a href="https://lynxof1971.github.io/xeno/" class="footer__link">Download page</a>
+  </div>
+</footer>
+
+<script src="js/site.js"></script>
+</body>
+</html>
