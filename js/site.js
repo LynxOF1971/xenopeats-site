@@ -523,14 +523,14 @@
   const DISPLAYS = [
     [0.34261, 0.39872, 0.54730, 0.41142, 0.54682, 0.50391, 0.34417, 0.49016],
     [0.34596, 0.36170, 0.57396, 0.38371, 0.57306, 0.48867, 0.34800, 0.46465],
-    [0.44110, 0.41370, 0.72443, 0.39308, 0.71922, 0.51894, 0.44251, 0.54312],
-    [0.44080, 0.40476, 0.72387, 0.38411, 0.71868, 0.50980, 0.44222, 0.53402],
+    [0.34575, 0.35326, 0.57517, 0.37854, 0.57348, 0.48855, 0.34906, 0.45893],
+    [0.34520, 0.35080, 0.57612, 0.37617, 0.57439, 0.48693, 0.34855, 0.45717],
   ];
   const COATS = [
     { src: "img/xeno_dark.webp", alt: "Xeno with white fur and ice-blue crystals", note: "White fur and ice-blue crystals. The one from the poster." },
     { src: "img/moo_dark.webp", alt: "Moo, a Xeno dressed as a spotted cow with golden horns", note: "A spotted cow with golden horns, grazing on little bushes." },
-    { src: "img/halum_dark.webp", alt: "Halum, a Xeno dressed as an orange tiger with black stripes and round ears", note: "Halum the tiger: orange stripes, round ears, a little grass to prowl in." },
-    { src: "img/noodle_dark.webp", alt: "Noodle, a Xeno dressed as a giraffe with golden fur, brown spots and little horns", note: "Noodle the giraffe: golden fur, brown spots and little horns." },
+    { src: "img/halum_dark.webp?v=2", alt: "Halum, a Xeno dressed as an orange tiger with black stripes and round ears", note: "Halum the tiger: orange stripes, round ears, a little grass to prowl in." },
+    { src: "img/noodle_dark.webp?v=2", alt: "Noodle, a Xeno dressed as a giraffe with golden fur, brown spots and little horns", note: "Noodle the giraffe: golden fur, brown spots and little horns." },
   ];
 
   // 3x3 helpers for a quad-to-quad transform (CSS matrix3d)
