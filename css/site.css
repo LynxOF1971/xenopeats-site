@@ -333,7 +333,7 @@ h3 { font-size: 21px; font-weight: 600; letter-spacing: -0.01em; }
   background: var(--surface); border: 1px solid var(--line);
 }
 .segmented button {
-  position: relative; z-index: 1; min-width: 104px; height: 44px; padding: 0 22px;
+  position: relative; z-index: 1; min-width: 92px; height: 44px; padding: 0 18px;
   border-radius: 999px; font-weight: 600; font-size: 15.5px; color: var(--ink-2); transition: color 0.3s;
 }
 .segmented button[aria-selected="true"] { color: var(--bg); }
@@ -518,4 +518,8 @@ h3 { font-size: 21px; font-weight: 600; letter-spacing: -0.01em; }
   [data-reveal] { opacity: 1; transform: none; transition: none; }
   .ticker__track, .dot, .scroll-cue span, .wordmark.is-built rect, .stage, .pair__link path { animation: none !important; }
   .mood[aria-selected="true"]::after { display: none; }
+}
+
+@media (max-width: 480px) {
+  .segmented button { min-width: 0; padding: 0 14px; font-size: 14.5px; }
 }

@@ -523,12 +523,14 @@
   const DISPLAYS = [
     [0.34261, 0.39872, 0.54730, 0.41142, 0.54682, 0.50391, 0.34417, 0.49016],
     [0.34596, 0.36170, 0.57396, 0.38371, 0.57306, 0.48867, 0.34800, 0.46465],
-    [0.35878, 0.40741, 0.56845, 0.42766, 0.56762, 0.52417, 0.36067, 0.50208],
+    [0.44110, 0.41370, 0.72443, 0.39308, 0.71922, 0.51894, 0.44251, 0.54312],
+    [0.44080, 0.40476, 0.72387, 0.38411, 0.71868, 0.50980, 0.44222, 0.53402],
   ];
   const COATS = [
     { src: "img/xeno_dark.webp", alt: "Xeno with white fur and ice-blue crystals", note: "White fur and ice-blue crystals. The one from the poster." },
     { src: "img/moo_dark.webp", alt: "Moo, a Xeno dressed as a spotted cow with golden horns", note: "A spotted cow with golden horns, grazing on little bushes." },
-    { src: "img/leafy_dark.webp", alt: "Leafy, a grey forest Xeno with a leaf on its head", note: "A grey forest spirit with pointed ears and a leaf on top." },
+    { src: "img/halum_dark.webp", alt: "Halum, a Xeno dressed as an orange tiger with black stripes and round ears", note: "Halum the tiger: orange stripes, round ears, a little grass to prowl in." },
+    { src: "img/noodle_dark.webp", alt: "Noodle, a Xeno dressed as a giraffe with golden fur, brown spots and little horns", note: "Noodle the giraffe: golden fur, brown spots and little horns." },
   ];
 
   // 3x3 helpers for a quad-to-quad transform (CSS matrix3d)
@@ -790,7 +792,7 @@
     });
   }
 
-  // Hero: Xeno, Moo and Leafy take turns.
+  // Hero: Xeno, Moo, Halum and Noodle take turns.
   function buildHero(stages) {
     const hero = stages.find((s) => s.fig.classList.contains("stage--hero"));
     if (!hero) return;
