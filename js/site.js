@@ -792,6 +792,13 @@
     });
   }
 
+  // Random next coat, never the same one twice in a row.
+  function shuffleNext(cur) {
+    let n = cur;
+    while (n === cur) n = Math.floor(Math.random() * COATS.length);
+    return n;
+  }
+
   // Hero: Xeno, Moo, Halum and Noodle take turns.
   function buildHero(stages) {
     const hero = stages.find((s) => s.fig.classList.contains("stage--hero"));
@@ -803,7 +810,7 @@
     let i = 0;
     setInterval(() => {
       if (!hero.face.visible || document.hidden) return;
-      i = (i + 1) % COATS.length;
+      i = shuffleNext(i);
       swapStage(hero, i);
     }, 7000);
   }
@@ -838,14 +845,18 @@
       await Promise.all([swapStage(coat, i), phone && swapStage(phone, i, false)]);
       busy = false;
     }
-    const stop = () => { auto = false; showDots(); dots.style.visibility = "hidden"; };
+    let resume = 0;
+    const stop = () => {
+      auto = false; showDots(); clearTimeout(resume);
+      if (!reduce) resume = setTimeout(() => { auto = true; showDots(); }, 10000);
+    };
     tabs.forEach((t, i) => t.addEventListener("click", () => { stop(); pick(i); }));
     seg.addEventListener("keydown", (e) => {
       const i = tabs.findIndex((t) => t.getAttribute("aria-selected") === "true");
       if (e.key === "ArrowRight") { stop(); pick((i + 1) % tabs.length); tabs[(i + 1) % tabs.length].focus(); }
       if (e.key === "ArrowLeft") { stop(); pick((i + tabs.length - 1) % tabs.length); tabs[(i + tabs.length - 1) % tabs.length].focus(); }
     });
-    setInterval(() => { if (auto && coat.face.visible && !document.hidden) pick((current + 1) % COATS.length); }, CYCLE);
+    setInterval(() => { if (auto && coat.face.visible && !document.hidden) pick(shuffleNext(current)); }, CYCLE);
     const sync = () => moveThumb(tabs.find((t) => t.getAttribute("aria-selected") === "true"));
     addEventListener("resize", sync);
     document.fonts && document.fonts.ready.then(sync);
