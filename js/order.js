@@ -9,8 +9,8 @@
   /* ---------- fill these in ---------- */
   const SHOP = {
     whatsapp: "8801580849902",   // WhatsApp, country code first, digits only
-    bkash: "01704184090",       // bKash Send Money
-    nagad: "01704184090",       // Nagad Send Money; leave empty to hide Nagad
+    bkash: "01580849902",       // bKash Send Money
+    nagad: "01580849902",       // Nagad Send Money (same number); leave empty to hide Nagad
     advance: 500,
     api: "https://script.google.com/macros/s/AKfycbzL7jtgywnnVPLKaOTsTPOz_ai65sQ5IxZF6fCwE-QZsQkcEpDQcSidDFJaXbDoCFzj1Q/exec", // Apps Script web app (order-sheet/Code.gs)
   };
