@@ -28,9 +28,11 @@
       <a href="#characters">Characters</a>
       <a href="#friends">Friends</a>
       <a href="#coats">Four coats</a>
+      <a href="#order">Order</a>
       <a href="#everyday">Everyday</a>
+      <a href="#track" data-track>Track order</a>
     </nav>
-    <a class="btn btn--small btn--primary" href="xenopeats.apk" download="xenopeats.apk">Get the app</a>
+    <button class="btn btn--small btn--primary" type="button" data-order>Order now</button>
   </div>
 </header>
 
@@ -48,11 +50,11 @@
           <p class="hero__title" data-reveal>A furry friend<br>that lives on your desk.</p>
           <p class="hero__lede" data-reveal>Xeno shows the song you are playing, keeps your time and remembers your birthday. Move closer and it looks right back at you.</p>
           <div class="hero__actions" data-reveal>
-            <a class="btn btn--primary" href="xenopeats.apk" download="xenopeats.apk">
-              Get the Android app
-              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v10m0 0-4-4m4 4 4-4M4 17h12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <a class="btn btn--primary" href="#order">
+              Order yours · from ৳3,000
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12m0 0-5-5m5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
             </a>
-            <a class="btn btn--ghost" href="#faces">See its faces</a>
+            <a class="btn btn--ghost" href="xenopeats.apk" download="xenopeats.apk">Get the Android app</a>
           </div>
           <dl class="hero__facts" data-reveal>
             <div><dt>18</dt><dd>moods</dd></div>
@@ -213,12 +215,105 @@
     </div>
   </section>
 
+  <!-- ORDER -->
+  <section class="section order" id="order">
+    <div class="wrap">
+      <header class="section__head section__head--split">
+        <div>
+          <p class="kicker" data-reveal>05 · Order</p>
+          <h2 data-reveal>Bring one home.<br><span class="muted">Pick your coat.</span></h2>
+        </div>
+        <p class="section__lede" data-reveal>Every Xeno has the same screen, moods, characters and app. Order in under a minute: chat with us on WhatsApp, or hold yours now with a ৳500 bKash or Nagad advance.</p>
+      </header>
+
+      <div class="products">
+        <article class="product" data-model="xeno" data-reveal>
+          <span class="product__badge mono">The original</span>
+          <figure class="stage stage--product" data-stage="0">
+            <img src="img/xeno_dark.webp" width="1200" height="1300" alt="Xeno" loading="lazy">
+            <canvas class="stage__face" aria-hidden="true"></canvas>
+          </figure>
+          <div class="product__body">
+            <div class="product__row">
+              <h3>Xeno</h3>
+              <p class="product__price"><span>৳</span>3,500</p>
+            </div>
+            <p class="product__line">White fur, ice-blue crystals. The original.</p>
+            <button class="btn btn--primary product__btn" type="button" data-order="xeno">Order Xeno</button>
+          </div>
+        </article>
+        <article class="product" data-model="halum" data-reveal>
+          
+          <figure class="stage stage--product" data-stage="2">
+            <img src="img/halum_dark.webp?v=3" width="1200" height="1300" alt="Halum" loading="lazy">
+            <canvas class="stage__face" aria-hidden="true"></canvas>
+          </figure>
+          <div class="product__body">
+            <div class="product__row">
+              <h3>Halum</h3>
+              <p class="product__price"><span>৳</span>3,500</p>
+            </div>
+            <p class="product__line">Orange tiger stripes and round ears.</p>
+            <button class="btn btn--primary product__btn" type="button" data-order="halum">Order Halum</button>
+          </div>
+        </article>
+        <article class="product" data-model="moo" data-reveal>
+          
+          <figure class="stage stage--product" data-stage="1">
+            <img src="img/moo_dark.webp" width="1200" height="1300" alt="Moo" loading="lazy">
+            <canvas class="stage__face" aria-hidden="true"></canvas>
+          </figure>
+          <div class="product__body">
+            <div class="product__row">
+              <h3>Moo</h3>
+              <p class="product__price"><span>৳</span>3,000</p>
+            </div>
+            <p class="product__line">A spotted cow with golden horns.</p>
+            <button class="btn btn--primary product__btn" type="button" data-order="moo">Order Moo</button>
+          </div>
+        </article>
+        <article class="product" data-model="noodle" data-reveal>
+          
+          <figure class="stage stage--product" data-stage="3">
+            <img src="img/noodle_dark.webp?v=3" width="1200" height="1300" alt="Noodle" loading="lazy">
+            <canvas class="stage__face" aria-hidden="true"></canvas>
+          </figure>
+          <div class="product__body">
+            <div class="product__row">
+              <h3>Noodle</h3>
+              <p class="product__price"><span>৳</span>3,000</p>
+            </div>
+            <p class="product__line">A golden giraffe with brown spots.</p>
+            <button class="btn btn--primary product__btn" type="button" data-order="noodle">Order Noodle</button>
+          </div>
+        </article>
+      </div>
+
+      <ul class="perks">
+        <li data-reveal><span class="perks__icon"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m4.5 10.5 3.5 3.5 7.5-8" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><b>Confirmed on WhatsApp</b><p>A real person replies and sorts out delivery with you.</p></div></li>
+        <li data-reveal><span class="perks__icon"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m4.5 10.5 3.5 3.5 7.5-8" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><b>৳500 holds your Xeno</b><p>Send it by bKash or Nagad. The rest is paid when it arrives.</p></div></li>
+        <li data-reveal><span class="perks__icon"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m4.5 10.5 3.5 3.5 7.5-8" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><b>App included</b><p>Free Xenopeats app for Android, with every firmware update.</p></div></li>
+      </ul>
+
+      <div class="trackbar" data-reveal>
+        <div>
+          <b>Already ordered?</b>
+          <p>Use your order code and phone number to see where your Xeno is.</p>
+        </div>
+        <button class="btn btn--ghost" type="button" data-track>
+          Track your order
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12m0 0-5-5m5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+    </div>
+  </section>
+
   <!-- EVERYDAY -->
   <section class="section section--tint" id="everyday">
     <div class="wrap">
       <header class="section__head section__head--split">
         <div>
-          <p class="kicker" data-reveal>05 · Everyday</p>
+          <p class="kicker" data-reveal>06 · Everyday</p>
           <h2 data-reveal>Your phone's best bits,<br><span class="muted">right on your desk.</span></h2>
         </div>
         <p class="section__lede" data-reveal>The Xenopeats app keeps Xeno in the loop over Bluetooth, so the little things find you without picking up your phone.</p>
@@ -307,7 +402,7 @@
       </div>
 
       <div class="cta__copy">
-        <p class="kicker" data-reveal>06 · Xenopeats</p>
+        <p class="kicker" data-reveal>07 · Xenopeats</p>
         <h2 class="cta__title" data-reveal>Say hello<br>to Xeno.</h2>
         <p class="section__lede" data-reveal>Pair once and Xeno belongs to your phone. The app brings Xeno's newest firmware with every update, and shows what changed the first time you open it.</p>
         <div class="hero__actions" data-reveal>
@@ -326,10 +421,126 @@
   <div class="wrap footer__inner">
     <a class="brand" href="#top"><img src="img/logo.svg" alt="" width="28" height="16"><span>Xenopeats</span></a>
     <p>Made with fur and firmware.</p>
-    <a href="xenopeats.apk" download="xenopeats.apk" class="footer__link">Download the app</a>
+    <a href="#order" class="footer__link">Order a Xeno</a>
+    <a href="xenopeats.apk" download="xenopeats.apk" class="footer__link footer__link--next">Download the app</a>
   </div>
 </footer>
 
+<!-- ORDER SHEET -->
+<dialog class="sheet" id="orderSheet" aria-labelledby="sheetTitle">
+  <form class="sheet__form" id="orderForm" novalidate>
+    <header class="sheet__head">
+      <div>
+        <p class="kicker">Order</p>
+        <h2 class="sheet__title" id="sheetTitle">Your Xeno</h2>
+      </div>
+      <button class="sheet__close" type="button" data-close aria-label="Close"><svg viewBox="0 0 20 20"><path d="m5 5 10 10M15 5 5 15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+    </header>
+
+    <div class="sheet__body">
+      <fieldset class="field">
+        <legend class="field__label">1 · Choose your coat</legend>
+        <div class="models" id="modelPick"></div>
+      </fieldset>
+
+      <div class="field field--row">
+        <span class="field__label">Quantity</span>
+        <div class="qty">
+          <button type="button" data-qty="-1" aria-label="One less">−</button>
+          <output id="qty" aria-live="polite">1</output>
+          <button type="button" data-qty="1" aria-label="One more">+</button>
+        </div>
+      </div>
+
+      <fieldset class="field">
+        <legend class="field__label">2 · Where should it go?</legend>
+        <div class="inputs">
+          <label class="input"><span>Your name</span><input name="name" autocomplete="name" required placeholder="Full name"></label>
+          <label class="input"><span>Phone number</span><input name="phone" type="tel" inputmode="tel" autocomplete="tel" required placeholder="01XXXXXXXXX"></label>
+          <label class="input input--trap" aria-hidden="true"><span>Website</span><input name="website" tabindex="-1" autocomplete="off"></label>
+          <label class="input input--wide"><span>Delivery address</span><textarea name="address" rows="2" autocomplete="street-address" required placeholder="House, road, area, district"></textarea></label>
+        </div>
+      </fieldset>
+
+      <fieldset class="field">
+        <legend class="field__label">3 · How would you like to order?</legend>
+        <div class="ways" role="radiogroup">
+          <label class="way way--wa"><input type="radio" name="way" value="whatsapp" checked><span class="way__mark">WA</span><span class="way__text"><b>WhatsApp</b><small>Chat, then pay</small></span></label>
+          <label class="way way--bkash"><input type="radio" name="way" value="bkash"><span class="way__mark">b</span><span class="way__text"><b>bKash</b><small>৳500 advance</small></span></label>
+          <label class="way way--nagad"><input type="radio" name="way" value="nagad"><span class="way__mark">N</span><span class="way__text"><b>Nagad</b><small>৳500 advance</small></span></label>
+        </div>
+
+        <div class="pay" id="payBox" hidden>
+          <ol class="pay__steps">
+            <li>Open <b data-way-name>bKash</b> and choose <b>Send Money</b>.</li>
+            <li>Send <b>৳500</b> to <button class="pay__num mono" type="button" id="payNum" title="Copy number"><span>01XXXXXXXXX</span><em>Copy</em></button></li>
+            <li>Enter the number you sent from and the transaction ID below.</li>
+          </ol>
+          <div class="inputs">
+            <label class="input"><span>Sent from</span><input name="sender" type="tel" inputmode="tel" placeholder="01XXXXXXXXX"></label>
+            <label class="input"><span>Transaction ID</span><input name="trxid" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="e.g. 9BG4K7L2QX" class="mono-input"></label>
+          </div>
+        </div>
+      </fieldset>
+    </div>
+
+    <footer class="sheet__foot">
+      <div class="sum">
+        <p class="sum__line"><span id="sumItem">Xeno × 1</span><b id="sumTotal">৳3,500</b></p>
+        <p class="sum__sub" id="sumSub">We confirm price and delivery on WhatsApp.</p>
+      </div>
+      <p class="sheet__error" id="orderError" role="alert"></p>
+      <button class="btn btn--primary btn--large sheet__submit" type="submit" id="orderSubmit">Continue on WhatsApp</button>
+    </footer>
+  </form>
+
+  <div class="done" id="orderDone" hidden>
+    <div class="done__tick"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m4.5 10.5 3.5 3.5 7.5-8" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <h2 class="sheet__title">Order received</h2>
+    <p class="done__text" id="doneText">We have your transaction ID and will check it shortly.</p>
+    <div class="done__code">
+      <span>Your order code · keep it to track your order</span>
+      <button class="pay__num pay__num--big mono" type="button" id="doneRef" title="Copy order code"><span>XN-000000</span><em>Copy</em></button>
+    </div>
+    <a class="btn btn--primary btn--large" id="doneWa" href="#" target="_blank" rel="noopener">Message us on WhatsApp</a>
+    <div class="done__more">
+      <button class="btn btn--ghost" type="button" id="doneTrack" data-track>Track this order</button>
+      <button class="btn btn--ghost" type="button" data-close>Back to the site</button>
+    </div>
+  </div>
+</dialog>
+
+<!-- TRACK SHEET -->
+<dialog class="sheet sheet--track" id="trackSheet" aria-labelledby="trackHead">
+  <form class="sheet__form" id="trackForm" novalidate>
+    <header class="sheet__head">
+      <div>
+        <p class="kicker">Track</p>
+        <h2 class="sheet__title" id="trackHead">Where is my Xeno?</h2>
+      </div>
+      <button class="sheet__close" type="button" data-close aria-label="Close"><svg viewBox="0 0 20 20"><path d="m5 5 10 10M15 5 5 15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+    </header>
+    <div class="sheet__body">
+      <div class="inputs track__inputs">
+        <label class="input"><span>Order code</span><input name="ref" class="mono-input" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XN-AB12CD"></label>
+        <label class="input"><span>Phone number</span><input name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="01XXXXXXXXX"></label>
+      </div>
+      <p class="sheet__error" id="trackError" role="alert"></p>
+      <button class="btn btn--primary sheet__submit" type="submit" id="trackSubmit">Track</button>
+
+      <div class="status" id="trackResult" hidden>
+        <p class="status__item mono" id="trackItem"></p>
+        <h3 class="status__title" id="trackTitle"></h3>
+        <p class="status__line" id="trackLine"></p>
+        <ol class="steps" id="trackSteps"></ol>
+        <p class="status__note" id="trackNote"></p>
+        <a class="btn btn--ghost status__wa" id="trackWa" href="#" target="_blank" rel="noopener">Ask about this order on WhatsApp</a>
+      </div>
+    </div>
+  </form>
+</dialog>
+
 <script src="js/site.js"></script>
+<script src="js/order.js"></script>
 </body>
 </html>
