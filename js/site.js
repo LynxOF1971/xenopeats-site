@@ -1005,3 +1005,45 @@
     }
   }
 })();
+
+// top bar: "Meet Xeno" dropdown, phone menu, and the link of the section you're in
+(() => {
+  const more = document.querySelector(".nav__more");
+  if (more) {
+    const btn = more.querySelector("button");
+    const set = (on) => { on ? more.setAttribute("data-open", "") : more.removeAttribute("data-open"); btn.setAttribute("aria-expanded", on); };
+    btn.addEventListener("click", () => set(!more.hasAttribute("data-open")));
+    more.addEventListener("click", (e) => { if (e.target.closest("a")) set(false); });
+    document.addEventListener("click", (e) => { if (!more.contains(e.target)) set(false); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") set(false); });
+  }
+
+  const burger = document.querySelector(".nav__burger"), menu = document.getElementById("menu");
+  if (burger && menu) {
+    const open = (on) => {
+      burger.setAttribute("aria-expanded", on);
+      burger.setAttribute("aria-label", on ? "Close menu" : "Open menu");
+      document.documentElement.classList.toggle("menu-open", on);
+      if (on) { menu.hidden = false; requestAnimationFrame(() => menu.classList.add("is-open")); }
+      else { menu.classList.remove("is-open"); setTimeout(() => { if (!menu.classList.contains("is-open")) menu.hidden = true; }, 300); }
+    };
+    burger.addEventListener("click", () => open(menu.hidden));
+    menu.addEventListener("click", (e) => { if (e.target.closest("a, button")) open(false); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !menu.hidden) { open(false); burger.focus(); } });
+    matchMedia("(min-width: 1021px)").addEventListener("change", (m) => { if (m.matches && !menu.hidden) open(false); });
+  }
+
+  const links = [...document.querySelectorAll(".nav__link[data-spy]")];
+  const spy = new IntersectionObserver((entries) => {
+    for (const e of entries) {
+      if (!e.isIntersecting) continue;
+      links.forEach((l) => l.classList.toggle("is-here", l.dataset.spy === e.target.id));
+    }
+  }, { rootMargin: "-45% 0px -50% 0px" });
+  for (const l of links) { const t = document.getElementById(l.dataset.spy); if (t) spy.observe(t); }
+  // clear the highlight away from those sections
+  const off = new IntersectionObserver((entries) => {
+    for (const e of entries) if (e.isIntersecting) links.forEach((l) => l.classList.remove("is-here"));
+  }, { rootMargin: "-45% 0px -50% 0px" });
+  ["top", "faces", "characters", "friends", "coats", "everyday"].forEach((id) => { const t = document.getElementById(id); if (t) off.observe(t); });
+})();
