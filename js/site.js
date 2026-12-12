@@ -1047,3 +1047,24 @@
   }, { rootMargin: "-45% 0px -50% 0px" });
   ["top", "faces", "characters", "friends", "coats", "everyday"].forEach((id) => { const t = document.getElementById(id); if (t) off.observe(t); });
 })();
+
+// downloads: after a Mac or Windows download starts, show how to open it the first time
+(() => {
+  const sheet = document.getElementById("guideSheet");
+  if (!sheet || !sheet.showModal) return;
+  const open = (os) => {
+    sheet.querySelectorAll("[data-for]").forEach((el) => { el.hidden = el.dataset.for !== os; });
+    sheet.querySelector(".kicker").textContent = "Opening xenoPet";
+    sheet.showModal();
+  };
+  document.addEventListener("click", (e) => {
+    const dl = e.target.closest("[data-guide]");
+    if (dl) {
+      setTimeout(() => { open(dl.dataset.guide); sheet.querySelector(".kicker").textContent = "Your download has started"; }, 400);
+      return;
+    }
+    const how = e.target.closest("[data-guide-open]");
+    if (how) open(how.dataset.guideOpen);
+  });
+  sheet.addEventListener("click", (e) => { if (e.target === sheet || e.target.closest("[data-close]")) sheet.close(); });
+})();

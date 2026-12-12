@@ -914,3 +914,15 @@ html.is-locked { overflow: hidden; }
 .footer__nav .footer__link { margin-left: 0; }
 @media (max-width: 600px) { .footer__nav { margin-left: 0; width: 100%; } }
 @media (max-width: 600px) { .eyebrow { white-space: nowrap; font-size: 11.5px; padding: 8px 12px; } .eyebrow__wide { display: none !important; } }
+
+/* ---------- first-open guide ---------- */
+.app__how { padding: 0; border: 0; background: none; color: var(--ink-2); font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.app__how:hover { color: var(--ink); }
+.guide { width: min(560px, calc(100% - 32px)); }
+.guide__steps { list-style: none; counter-reset: step; margin: 18px 0 0; padding: 0; display: grid; gap: 12px; }
+.guide__steps[hidden] { display: none; }
+.guide__steps li { counter-increment: step; position: relative; padding: 14px 16px 14px 58px; border-radius: 16px; border: 1px solid var(--line); background: var(--surface); color: var(--ink-2); line-height: 1.5; }
+.guide__steps li::before { content: counter(step); position: absolute; left: 16px; top: 13px; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; background: rgba(207, 26, 77, 0.16); color: #ff8aa3; font: 600 13px/1 var(--mono); }
+.guide__steps b { color: var(--ink); font-weight: 600; }
+.guide__why { margin-top: 18px; font-size: 14px; color: var(--ink-3); }
+.guide__foot { display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end; margin-top: 20px; }
