@@ -2,219 +2,305 @@
 <html>
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'">
-<title>xenoPet · control your Xeno</title><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#0c1013"><link rel="icon" href="icon.png"><link rel="manifest" href="manifest.json">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:">
+<title>xenoPet · control your Xeno</title><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#101417"><link rel="icon" href="icon.png"><link rel="manifest" href="manifest.json">
 <style>
-  :root {
-    --bg: #0c1013; --side: #0f1417; --surface: #151c20; --surface-2: #1a2328; --line: rgba(237,241,243,.07); --line-2: rgba(237,241,243,.13);
-    --ink: #edf1f3; --ink-2: #a3adb3; --ink-3: #6f7b82; --accent: #cf1a4d; --accent-2: #b5103f; --green: #48d597; --amber: #ffc85c;
-    --r: 18px;
+  /* The Android app's colours (MainActivity.useTheme): dark by default, light to match the system or by choice */
+  :root, [data-theme="dark"] {
+    --page: #101417; --rail: #0d1114; --surface: #1a1f23; --surface-2: #20262b; --raise: #262d33;
+    --line: rgba(230,240,245,.085); --line-2: rgba(230,240,245,.16);
+    --ink: #edf1f3; --soft: #a3adb3; --faint: #6c777e;
+    --action: #b5103f; --action-hi: #cf1a4d; --on-action: #fff; --accent: #ff4d6d; --accent-soft: rgba(255,77,109,.14);
+    --good: #1fa873; --warm: #ffc85c; --chip: rgba(237,241,243,.06); --chip-hi: rgba(237,241,243,.11);
+    --shadow: 0 1px 0 rgba(255,255,255,.04) inset, 0 18px 40px -24px rgba(0,0,0,.9);
+    --glass: rgba(26,31,35,.82);
+    color-scheme: dark;
+  }
+  [data-theme="light"] {
+    --page: #ecebf0; --rail: #e4e3e9; --surface: #faf9fb; --surface-2: #ffffff; --raise: #f1f0f4;
+    --line: rgba(22,24,29,.08); --line-2: rgba(22,24,29,.16);
+    --ink: #16181d; --soft: #5b5e69; --faint: #8c8f99;
+    --action: #16181d; --action-hi: #2d3038; --on-action: #fff; --accent: #b5103f; --accent-soft: rgba(181,16,63,.1);
+    --good: #138a5c; --warm: #c98a00; --chip: rgba(22,24,29,.05); --chip-hi: rgba(22,24,29,.09);
+    --shadow: 0 1px 2px rgba(22,24,29,.05), 0 14px 34px -22px rgba(22,24,29,.35);
+    --glass: rgba(250,249,251,.85);
+    color-scheme: light;
   }
   * { box-sizing: border-box; }
-  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); overflow: hidden; }
-  body { font: 14px/1.45 -apple-system, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; -webkit-font-smoothing: antialiased; user-select: none; display: grid; grid-template-columns: 228px 1fr; }
-  button { font: inherit; color: inherit; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; height: 100%; background: var(--page); color: var(--ink); overflow: hidden; }
+  body { font: 14px/1.45 -apple-system, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI", system-ui, Roboto, sans-serif; -webkit-font-smoothing: antialiased; user-select: none; -webkit-user-select: none; display: grid; grid-template-columns: 236px 1fr; transition: background .3s, color .3s; }
+  button { font: inherit; color: inherit; -webkit-tap-highlight-color: transparent; }
   .mono { font-family: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace; }
+  .web-only { display: none !important; }
+  body.web .web-only { display: revert !important; }
+  body.web .desk-only { display: none !important; }
 
-  /* ---------- sidebar ---------- */
-  aside { background: var(--side); border-right: 1px solid var(--line); display: flex; flex-direction: column; padding: 46px 14px 16px; -webkit-app-region: drag; }
-  body.win aside { padding-top: 18px; }
+  /* ---------- the rail ---------- */
+  aside { background: var(--rail); border-right: 1px solid var(--line); display: flex; flex-direction: column; padding: 46px 14px 16px; -webkit-app-region: drag; transition: background .3s; }
+  body.win aside, body.web aside { padding-top: 20px; }
   aside > * { -webkit-app-region: no-drag; }
-  .brand { display: flex; align-items: center; gap: 10px; padding: 0 10px 22px; -webkit-app-region: drag; }
-  .brand canvas { width: 34px; height: 34px; }
-  .brand b { font-size: 19px; letter-spacing: -.02em; font-weight: 700; }
+  .brand { display: flex; align-items: center; gap: 10px; padding: 0 10px 24px; -webkit-app-region: drag; }
+  .brand canvas { width: 36px; height: 36px; animation: bob 3.2s ease-in-out infinite; }
+  .brand b { font: 700 20px/1 "SF Pro Display", "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif; letter-spacing: -.025em; }
   .brand b span { color: var(--accent); }
-  nav { display: grid; gap: 2px; }
-  .tab { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 12px; border: 0; border-radius: 12px; background: none; color: var(--ink-2); cursor: pointer; text-align: left; font-size: 14.5px; font-weight: 500; transition: background .15s, color .15s; }
-  .tab svg { width: 19px; height: 19px; flex: none; opacity: .85; }
-  .tab:hover { background: rgba(237,241,243,.05); color: var(--ink); }
-  .tab.on { background: rgba(207,26,77,.14); color: var(--ink); }
-  .tab.on svg { color: #ff8aa3; opacity: 1; }
-  .conn { margin-top: auto; display: flex; align-items: center; gap: 10px; padding: 12px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface); cursor: pointer; text-align: left; width: 100%; }
-  .conn:hover { border-color: var(--line-2); }
-  .conn small { display: block; color: var(--ink-3); font-size: 12px; }
-  .conn b { font-weight: 600; font-size: 13.5px; }
-  .dot { width: 9px; height: 9px; border-radius: 50%; background: #59646b; flex: none; }
-  .dot.ok { background: var(--green); box-shadow: 0 0 0 4px rgba(72,213,151,.16); }
-  .dot.wait { background: var(--amber); box-shadow: 0 0 0 4px rgba(255,200,92,.16); animation: pulse 1.2s ease-in-out infinite; }
-  @keyframes pulse { 50% { opacity: .4; } }
+  @keyframes bob { 50% { transform: translateY(-2px) rotate(-3deg); } }
+  nav { position: relative; display: grid; gap: 3px; }
+  .navpill { position: absolute; left: 0; right: 0; top: 0; height: 44px; border-radius: 14px; background: var(--accent-soft); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 22%, transparent); transition: transform .45s cubic-bezier(.3,1.25,.4,1), height .3s; pointer-events: none; }
+  .tab { position: relative; display: flex; align-items: center; gap: 13px; width: 100%; height: 44px; padding: 0 13px; border: 0; border-radius: 14px; background: none; color: var(--soft); cursor: pointer; text-align: left; font-size: 14.5px; font-weight: 550; transition: color .2s, background .2s; }
+  .tab svg { width: 21px; height: 21px; flex: none; transition: transform .3s cubic-bezier(.3,1.6,.5,1); }
+  .tab:hover { color: var(--ink); background: var(--chip); }
+  .tab:hover svg { transform: scale(1.08) rotate(-4deg); }
+  .tab.on { color: var(--ink); background: none; }
+  .tab.on svg { color: var(--accent); animation: pop .5s cubic-bezier(.3,1.6,.5,1); }
+  @keyframes pop { 0% { transform: scale(.7); } 60% { transform: scale(1.18); } 100% { transform: scale(1); } }
+  .conn { margin-top: auto; display: flex; align-items: center; gap: 11px; padding: 12px 13px; border-radius: 16px; border: 1px solid var(--line); background: var(--surface); cursor: pointer; text-align: left; width: 100%; box-shadow: var(--shadow); transition: border-color .2s, transform .2s; }
+  .conn:hover { border-color: var(--line-2); transform: translateY(-1px); }
+  .conn small { display: block; color: var(--faint); font-size: 12px; }
+  .conn b { font-weight: 650; font-size: 13.5px; }
+  .dot { position: relative; width: 10px; height: 10px; border-radius: 50%; background: var(--faint); flex: none; }
+  .dot.ok { background: var(--good); }
+  .dot.ok::after, .dot.wait::after { content: ""; position: absolute; inset: -5px; border-radius: 50%; border: 2px solid currentColor; opacity: 0; animation: ring 1.8s ease-out infinite; }
+  .dot.ok { color: var(--good); }
+  .dot.wait { background: var(--warm); color: var(--warm); }
+  @keyframes ring { 0% { transform: scale(.5); opacity: .8; } 100% { transform: scale(1.4); opacity: 0; } }
 
   /* ---------- pages ---------- */
-  main { overflow-y: auto; height: 100vh; }
+  main { overflow-y: auto; height: 100vh; scroll-behavior: smooth; }
   .drag { -webkit-app-region: drag; height: 30px; position: sticky; top: 0; z-index: 4; }
-  body.win .drag { height: 8px; }
-  .page { display: none; padding: 4px 36px 40px; max-width: 980px; }
-  .page.on { display: block; animation: rise .35s cubic-bezier(.22,1,.36,1); }
-  @keyframes rise { from { opacity: 0; transform: translateY(6px); } }
-  h1 { margin: 0; font-size: 30px; letter-spacing: -.025em; font-weight: 700; }
-  .lede { margin: 6px 0 0; color: var(--ink-2); font-size: 15px; }
-  h2 { margin: 30px 0 12px; font-size: 12px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); }
-  .card { background: linear-gradient(180deg, var(--surface-2), var(--surface)); border: 1px solid var(--line); border-radius: var(--r); }
+  body.win .drag, body.web .drag { height: 14px; }
+  .page { display: none; padding: 4px 38px 48px; max-width: 1020px; }
+  .page.on { display: block; }
+  .page.on > * { animation: rise .55s cubic-bezier(.22,1,.36,1) both; animation-delay: calc(var(--i, 0) * 45ms); }
+  @keyframes rise { from { opacity: 0; transform: translateY(10px) scale(.995); } }
+  h1 { margin: 0; font: 700 31px/1.15 "SF Pro Display", "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif; letter-spacing: -.03em; }
+  .lede { margin: 7px 0 0; color: var(--soft); font-size: 15px; }
+  h2 { margin: 32px 0 12px; font-size: 12px; font-weight: 650; letter-spacing: .09em; text-transform: uppercase; color: var(--faint); }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 22px; box-shadow: var(--shadow); transition: background .3s, border-color .2s; }
 
-  /* locked when no Xeno is linked */
+  /* locked until a Xeno is linked */
   .needs { position: relative; }
-  body:not(.linked) .needs > :not(.lock) { opacity: .35; pointer-events: none; filter: saturate(.5); }
+  body:not(.linked) .needs > :not(.lock) { opacity: .38; pointer-events: none; filter: saturate(.4); transition: opacity .3s; }
   .lock { display: none; }
-  body:not(.linked) .lock { display: flex; align-items: center; gap: 14px; margin-top: 20px; padding: 14px 16px; border-radius: 14px; border: 1px solid rgba(207,26,77,.35); background: rgba(207,26,77,.08); }
-  .lock p { margin: 0; flex: 1; min-width: 0; color: var(--ink-2); }
+  body:not(.linked) .lock { display: flex; align-items: center; gap: 14px; margin-top: 20px; padding: 14px 16px; border-radius: 18px; border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent); background: var(--accent-soft); }
+  .lock p { margin: 0; flex: 1; min-width: 0; color: var(--soft); }
   .lock b { color: var(--ink); }
 
-  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 40px; padding: 0 18px; border-radius: 999px; border: 0; background: var(--accent-2); color: #fff; font-weight: 600; cursor: pointer; transition: background .15s, transform .1s; white-space: nowrap; }
-  a.btn { text-decoration: none; }
-  .btn:hover { background: var(--accent); }
-  .btn:active { transform: scale(.97); }
-  .btn.ghost { background: rgba(237,241,243,.07); color: var(--ink); }
-  .btn.ghost:hover { background: rgba(237,241,243,.12); }
+  .btn { position: relative; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 42px; padding: 0 20px; border-radius: 999px; border: 0; background: var(--action); color: var(--on-action); font-weight: 650; cursor: pointer; transition: background .2s, transform .15s, box-shadow .2s; white-space: nowrap; text-decoration: none; }
+  .btn:hover { background: var(--action-hi); box-shadow: 0 8px 22px -10px var(--action); }
+  .btn:active { transform: scale(.96); }
+  .btn:disabled { opacity: .45; cursor: default; box-shadow: none; }
+  .btn.ghost { background: var(--chip); color: var(--ink); }
+  .btn.ghost:hover { background: var(--chip-hi); box-shadow: none; }
   .btn svg { width: 17px; height: 17px; }
+  .rip { position: absolute; border-radius: 50%; background: currentColor; opacity: .22; transform: scale(0); animation: rip .6s ease-out forwards; pointer-events: none; }
+  @keyframes rip { to { transform: scale(1); opacity: 0; } }
 
   /* ---------- home ---------- */
-  .hero { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 18px; margin-top: 22px; }
-  .device { position: relative; padding: 22px; display: flex; flex-direction: column; gap: 16px; }
-  .screen { position: relative; aspect-ratio: 2 / 1; border-radius: 16px; background: #05070a; border: 1px solid #1f282d; box-shadow: inset 0 0 0 6px #0b0f12, inset 0 0 40px rgba(0,0,0,.8); overflow: hidden; cursor: crosshair; }
-  .screen canvas { position: absolute; inset: 6%; width: 88%; height: 88%; image-rendering: pixelated; }
+  .hero { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 18px; margin-top: 24px; }
+  .device { position: relative; padding: 18px; display: flex; flex-direction: column; gap: 16px; overflow: hidden; }
+  .device::before { content: ""; position: absolute; inset: -40% -20% auto; height: 70%; background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 16%, transparent), transparent); opacity: .7; pointer-events: none; animation: breathe 6s ease-in-out infinite; }
+  @keyframes breathe { 50% { opacity: .35; transform: scale(1.06); } }
+  .screen { position: relative; aspect-ratio: 2 / 1; border-radius: 20px; background: #040608; border: 1px solid #1c2429; box-shadow: inset 0 0 0 7px #0a0d10, inset 0 0 50px rgba(0,0,0,.85), 0 20px 40px -26px rgba(0,0,0,.9); overflow: hidden; cursor: crosshair; }
+  .screen::after { content: ""; position: absolute; inset: 0; background: linear-gradient(135deg, rgba(255,255,255,.07), transparent 38%); pointer-events: none; }
+  .screen canvas { position: absolute; inset: 7%; width: 86%; height: 86%; image-rendering: pixelated; }
   .screen .pet { inset: 0; width: 100%; height: 100%; image-rendering: auto; }
-  .screen .hint { position: absolute; left: 12px; bottom: 9px; font-size: 11px; color: var(--ink-3); }
-  .device .row1 { display: flex; align-items: center; gap: 12px; }
-  .device .row1 b { font-size: 18px; }
-  .device .row1 small { display: block; color: var(--ink-3); font-size: 12.5px; }
-  .minimoods { display: flex; flex-wrap: wrap; gap: 6px; }
-  .mm { border: 1px solid var(--line); background: rgba(237,241,243,.04); border-radius: 999px; padding: 7px 12px; cursor: pointer; font-size: 13px; color: var(--ink-2); transition: border-color .15s, color .15s; }
-  .mm:hover { border-color: var(--line-2); color: var(--ink); }
-  .mm span { color: #f4f8ff; margin-right: 6px; }
-  .device h2 { margin: 4px 0 -4px; }
-  .pill { margin-left: auto; font-size: 12px; padding: 6px 11px; border-radius: 999px; background: rgba(237,241,243,.06); color: var(--ink-2); }
-  .side { display: grid; gap: 18px; align-content: start; }
+  .screen .hint { position: absolute; left: 14px; bottom: 11px; font-size: 11px; color: #6c777e; z-index: 1; }
+  .live-tag { position: absolute; right: 14px; top: 12px; z-index: 1; display: none; align-items: center; gap: 6px; font-size: 10.5px; font-weight: 700; letter-spacing: .08em; color: #ff6b85; }
+  .live-tag i { width: 6px; height: 6px; border-radius: 50%; background: #ff3b5c; animation: blink 1.2s infinite; }
+  .screen.live .live-tag { display: flex; }
+  @keyframes blink { 50% { opacity: .2; } }
+  .row1 { display: flex; align-items: center; gap: 12px; position: relative; }
+  .row1 b { font-size: 19px; letter-spacing: -.01em; }
+  .row1 small { display: block; color: var(--faint); font-size: 12.5px; }
+  .pill { margin-left: auto; font-size: 12px; padding: 6px 12px; border-radius: 999px; background: var(--chip); color: var(--soft); }
+  .minimoods { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 12px; }
+  .mm { border: 1px solid var(--line); background: var(--chip); border-radius: 999px; padding: 7px 13px 7px 10px; cursor: pointer; font-size: 13px; color: var(--soft); display: inline-flex; align-items: center; gap: 7px; transition: border-color .2s, color .2s, transform .2s cubic-bezier(.3,1.6,.5,1); }
+  .mm:hover { border-color: var(--line-2); color: var(--ink); transform: translateY(-2px); }
+  .mm:active { transform: scale(.94); }
+  .mm canvas { width: 26px; height: 13px; border-radius: 4px; background: #040608; }
+  .device h2 { margin: 2px 0 0; }
+  .side { display: grid; gap: 16px; align-content: start; }
   .side, .side > *, .needs { min-width: 0; }
   .quick { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-  .q { display: grid; gap: 6px; padding: 16px; border-radius: 16px; border: 1px solid var(--line); background: var(--surface); cursor: pointer; text-align: left; transition: border-color .15s, transform .15s; }
-  .q:hover { border-color: var(--line-2); transform: translateY(-1px); }
-  .q:active { transform: scale(.98); }
-  .q svg { width: 22px; height: 22px; color: #ff8aa3; }
-  .q b { font-size: 14.5px; font-weight: 600; }
-  .q small { color: var(--ink-3); font-size: 12px; }
-  .q.live { border-color: rgba(207,26,77,.6); background: rgba(207,26,77,.12); }
-  .say { display: flex; gap: 8px; padding: 6px; }
-  .say input { flex: 1; min-width: 0; border: 0; background: transparent; color: var(--ink); font: inherit; font-size: 15px; padding: 0 12px; outline: none; }
-  .say input::placeholder { color: var(--ink-3); }
-  .now { padding: 16px; display: flex; align-items: center; gap: 14px; }
-  .now .art { width: 44px; height: 44px; border-radius: 12px; background: rgba(237,241,243,.06); display: grid; place-items: center; flex: none; color: var(--ink-2); }
-  .now .t { flex: 1; min-width: 0; }
-  .now .t b, .now .t small { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .now .t small { color: var(--ink-3); font-size: 12.5px; }
-  .ctl { display: flex; gap: 4px; }
-  .ico-btn { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; border: 0; background: rgba(237,241,243,.06); cursor: pointer; }
-  .ico-btn:hover { background: rgba(237,241,243,.12); }
-  .ico-btn svg { width: 16px; height: 16px; }
+  .q { position: relative; overflow: hidden; display: grid; gap: 4px; padding: 16px; border-radius: 20px; border: 1px solid var(--line); background: var(--surface); box-shadow: var(--shadow); cursor: pointer; text-align: left; transition: border-color .2s, transform .25s cubic-bezier(.3,1.5,.5,1); }
+  .q:hover { border-color: var(--line-2); transform: translateY(-2px); }
+  .q:active { transform: scale(.97); }
+  .q .ic { width: 38px; height: 38px; border-radius: 13px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); margin-bottom: 8px; }
+  .q svg { width: 21px; height: 21px; }
+  .q b { font-size: 14.5px; font-weight: 650; }
+  .q small { color: var(--faint); font-size: 12px; }
+  .q:hover .wave { animation: waves 1s ease-out infinite; }
+  .q:hover .wig { animation: wig .5s ease-in-out infinite alternate; transform-origin: 50% 90%; }
+  .q:hover .press { animation: press .7s ease-in-out infinite; }
+  .q:hover .spin { animation: spin 2.4s linear infinite; }
+  @keyframes waves { 50% { opacity: .35; } }
+  @keyframes wig { from { transform: rotate(-10deg); } to { transform: rotate(10deg); } }
+  @keyframes press { 50% { transform: scale(.82); } }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .q.live { border-color: color-mix(in srgb, var(--accent) 60%, transparent); background: var(--accent-soft); }
+  .q.live .wave { animation: waves .8s ease-out infinite; }
+  .say { display: flex; gap: 8px; padding: 6px; border-radius: 999px; }
+  .say input { flex: 1; min-width: 0; border: 0; background: transparent; color: var(--ink); font: inherit; font-size: 15px; padding: 0 14px; outline: none; user-select: text; -webkit-user-select: text; }
+  .say input::placeholder { color: var(--faint); }
+
+  /* music: the phone's player, through Xeno */
+  .music { padding: 16px; display: grid; gap: 12px; }
+  .music .top { display: flex; align-items: center; gap: 14px; }
+  .music .art { position: relative; width: 52px; height: 52px; border-radius: 16px; flex: none; display: grid; place-items: center; background: linear-gradient(140deg, #ff4d6d, #b5103f 55%, #5a0b25); color: #fff; box-shadow: 0 10px 24px -12px #b5103f; overflow: hidden; }
+  .eq { display: flex; align-items: flex-end; gap: 3px; height: 20px; }
+  .eq i { width: 4px; height: 30%; border-radius: 2px; background: #fff; transition: height .3s; }
+  body.playing .eq i { animation: eq .9s ease-in-out infinite alternate; }
+  body.playing .eq i:nth-child(2) { animation-delay: -.3s; } body.playing .eq i:nth-child(3) { animation-delay: -.6s; } body.playing .eq i:nth-child(4) { animation-delay: -.15s; }
+  @keyframes eq { 0% { height: 20%; } 100% { height: 100%; } }
+  .music .t { flex: 1; min-width: 0; }
+  .music .t b, .music .t small { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .music .t b { font-size: 15px; }
+  .music .t small { color: var(--faint); font-size: 12.5px; }
+  .ctl { display: flex; gap: 6px; align-items: center; justify-content: center; }
+  .ico-btn { position: relative; overflow: hidden; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; border: 0; background: var(--chip); cursor: pointer; transition: background .2s, transform .15s; }
+  .ico-btn:hover { background: var(--chip-hi); }
+  .ico-btn:active { transform: scale(.9); }
+  .ico-btn svg { width: 17px; height: 17px; }
+  .ico-btn.big { width: 48px; height: 48px; background: var(--action); color: var(--on-action); }
+  .ico-btn.big:hover { background: var(--action-hi); }
+  .ico-btn .pause { display: none; }
+  body.playing .ico-btn .pause { display: block; } body.playing .ico-btn .play { display: none; }
+  .mhint { margin: 0; font-size: 12.5px; color: var(--faint); text-align: center; }
+  body.has-song .mhint { display: none; }
 
   /* ---------- tiles ---------- */
-  .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; }
-  .tile { position: relative; display: grid; gap: 8px; justify-items: start; padding: 16px 14px 14px; border-radius: 16px; border: 1px solid var(--line); background: var(--surface); cursor: pointer; text-align: left; transition: border-color .15s, background .15s, transform .12s; }
-  .tile:hover { border-color: var(--line-2); background: var(--surface-2); }
-  .tile:active { transform: scale(.97); }
-  .tile .face { font-size: 20px; line-height: 1; color: #f4f8ff; letter-spacing: .02em; text-shadow: 0 0 12px rgba(160,200,255,.35); }
-  .tile b { font-size: 13.5px; font-weight: 600; }
-  .tile svg { width: 22px; height: 22px; color: var(--ink-2); }
-  .tile.on { border-color: var(--accent); background: rgba(207,26,77,.12); }
-  .tile.on svg { color: #ff8aa3; }
-  .tile.flash { animation: flash .5s; }
-  @keyframes flash { 30% { border-color: var(--green); background: rgba(72,213,151,.12); } }
-  .tile small { color: var(--ink-3); font-size: 12px; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: 10px; }
+  .tile { position: relative; overflow: hidden; display: grid; gap: 8px; justify-items: start; padding: 12px 12px 13px; border-radius: 20px; border: 1.5px solid var(--line); background: var(--surface); box-shadow: var(--shadow); cursor: pointer; text-align: left; transition: border-color .2s, transform .25s cubic-bezier(.3,1.5,.5,1); }
+  .tile:hover { border-color: var(--line-2); transform: translateY(-2px); }
+  .tile:active { transform: scale(.96); }
+  .tile canvas { width: 100%; aspect-ratio: 2/1; border-radius: 12px; background: #040608; }
+  .tile b { font-size: 13.5px; font-weight: 650; padding-left: 2px; }
+  .tile .ic { width: 40px; height: 40px; border-radius: 13px; display: grid; place-items: center; background: var(--chip); color: var(--soft); transition: background .2s, color .2s; }
+  .tile svg { width: 22px; height: 22px; }
+  .tile.on { border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+  .tile.on .ic { background: var(--accent-soft); color: var(--accent); }
+  .tile.flash { animation: flash .6s; }
+  @keyframes flash { 30% { border-color: var(--good); transform: scale(1.03); } }
+  .tile small { color: var(--faint); font-size: 12px; padding-left: 2px; margin-top: -6px; }
+  .tile .glyph { font-size: 22px; line-height: 40px; width: 40px; text-align: center; border-radius: 13px; background: var(--chip); }
 
-  /* character cards */
+  /* character cards, like the phone app's */
   .cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
-  .ccard { display: grid; justify-items: center; gap: 6px; padding: 12px 10px 16px; border-radius: 18px; border: 1.5px solid var(--line); background: var(--surface); cursor: pointer; transition: border-color .15s, transform .15s; }
-  .ccard:hover { transform: translateY(-2px); border-color: var(--line-2); }
-  .ccard.on { border-color: var(--accent); box-shadow: 0 0 0 4px rgba(207,26,77,.15); }
-  .ccard canvas { width: 100%; aspect-ratio: 1; }
-  .ccard .oled { width: 100%; aspect-ratio: 2/1; border-radius: 10px; background: #05070a; display: grid; place-items: center; font-size: 22px; color: #f4f8ff; text-shadow: 0 0 12px rgba(160,200,255,.4); margin: 6px 0 4px; }
-  .ccard b { font-size: 14.5px; }
-  .ccard small { color: var(--ink-3); font-size: 12px; text-align: center; }
+  .ccard { position: relative; display: grid; justify-items: center; gap: 4px; padding: 12px 10px 16px; border-radius: 22px; border: 2px solid var(--line); background: var(--surface); box-shadow: var(--shadow); cursor: pointer; transition: border-color .2s, transform .25s cubic-bezier(.3,1.5,.5,1), box-shadow .2s; }
+  .ccard:hover { transform: translateY(-3px); border-color: var(--line-2); }
+  .ccard:active { transform: scale(.97); }
+  .ccard.on { border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft), var(--shadow); }
+  .ccard::after { content: ""; position: absolute; right: -9px; top: -9px; width: 26px; height: 26px; border-radius: 50%; background: var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5.5 10.5l3 3 6-7' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/16px no-repeat; transform: scale(0); transition: transform .35s cubic-bezier(.3,1.8,.5,1); }
+  .ccard.on::after { transform: scale(1); }
+  .ccard canvas.coat { width: 100%; aspect-ratio: 1; }
+  .ccard canvas.oled { width: 100%; aspect-ratio: 2/1; border-radius: 14px; background: #040608; margin: 2px 0 6px; }
+  .ccard b { font-size: 15px; }
+  .ccard small { color: var(--faint); font-size: 12px; text-align: center; }
 
   /* rows, switches */
-  .rows > .row { display: flex; align-items: center; gap: 14px; padding: 14px 18px; border-top: 1px solid var(--line); }
+  .rows > .row { display: flex; align-items: center; gap: 14px; padding: 15px 18px; border-top: 1px solid var(--line); }
   .rows > .row:first-child { border-top: 0; }
   .row .t { flex: 1; min-width: 0; }
-  .row .t b { display: block; font-weight: 600; }
-  .row .t small { color: var(--ink-3); font-size: 12.5px; }
+  .row .t b { display: block; font-weight: 650; }
+  .row .t small { color: var(--faint); font-size: 12.5px; }
   label.row { cursor: pointer; }
-  .switch { position: relative; width: 44px; height: 26px; flex: none; }
+  .switch { position: relative; width: 48px; height: 28px; flex: none; }
   .switch input { opacity: 0; width: 0; height: 0; position: absolute; }
-  .switch i { position: absolute; inset: 0; border-radius: 99px; background: rgba(237,241,243,.14); transition: background .2s; cursor: pointer; }
-  .switch i::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.3); transition: transform .22s cubic-bezier(.3,1.4,.5,1); }
-  .switch input:checked + i { background: var(--accent-2); }
-  .switch input:checked + i::after { transform: translateX(18px); }
-  input[type=range] { width: 160px; accent-color: var(--accent); }
-  .seg { display: inline-flex; padding: 3px; border-radius: 999px; background: rgba(237,241,243,.06); }
-  .seg button { border: 0; background: none; padding: 7px 14px; border-radius: 999px; cursor: pointer; color: var(--ink-2); font-weight: 500; }
-  .seg button.on { background: var(--ink); color: var(--bg); }
+  .switch i { position: absolute; inset: 0; border-radius: 99px; background: var(--chip-hi); transition: background .25s; cursor: pointer; }
+  .switch i::after { content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 2px 5px rgba(0,0,0,.3); transition: transform .35s cubic-bezier(.3,1.5,.5,1), width .2s; }
+  .switch:active i::after { width: 27px; }
+  .switch input:checked + i { background: var(--action); }
+  .switch input:checked + i::after { transform: translateX(20px); }
+  .switch:active input:checked + i::after { transform: translateX(15px); }
+  input[type=range] { width: 170px; accent-color: var(--accent); }
+  .seg { position: relative; display: inline-flex; padding: 3px; border-radius: 999px; background: var(--chip); }
+  .seg button { position: relative; border: 0; background: none; padding: 7px 15px; border-radius: 999px; cursor: pointer; color: var(--soft); font-weight: 550; transition: color .2s, background .25s; }
+  .seg button.on { background: var(--ink); color: var(--page); }
 
   /* alarms */
-  .alarm { display: flex; align-items: center; gap: 16px; padding: 14px 18px; border-top: 1px solid var(--line); }
+  .alarm { display: flex; align-items: center; gap: 16px; padding: 15px 18px; border-top: 1px solid var(--line); animation: rise .4s cubic-bezier(.22,1,.36,1) both; }
   .alarm:first-child { border-top: 0; }
-  .alarm input[type=time] { background: transparent; border: 0; color: var(--ink); font: 600 24px/1 -apple-system, "Segoe UI", system-ui; width: 168px; outline: none; color-scheme: dark; }
-  .alarm.off input[type=time] { color: var(--ink-3); }
-  .days { display: flex; gap: 4px; flex: 1; }
-  .days button { width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--line-2); background: none; color: var(--ink-3); cursor: pointer; font-size: 12px; font-weight: 600; }
-  .days button.on { background: rgba(207,26,77,.18); border-color: rgba(207,26,77,.6); color: var(--ink); }
-  .empty { padding: 26px 18px; text-align: center; color: var(--ink-3); }
-  .note { margin: 10px 2px 0; color: var(--ink-3); font-size: 12.5px; }
+  .alarm input[type=time] { background: transparent; border: 0; color: var(--ink); font: 650 26px/1 "SF Pro Display", "Segoe UI Variable Display", -apple-system, "Segoe UI", system-ui; width: 170px; outline: none; }
+  .alarm.off input[type=time] { color: var(--faint); }
+  .days { display: flex; gap: 5px; flex: 1; }
+  .days button { width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--line-2); background: none; color: var(--faint); cursor: pointer; font-size: 12px; font-weight: 650; transition: all .2s cubic-bezier(.3,1.6,.5,1); }
+  .days button.on { background: var(--accent-soft); border-color: var(--accent); color: var(--ink); transform: scale(1.04); }
+  .empty { padding: 30px 18px; text-align: center; color: var(--faint); }
+  .empty canvas { display: block; margin: 0 auto 10px; width: 84px; height: 84px; }
+  .note { margin: 10px 2px 0; color: var(--faint); font-size: 12.5px; }
+
+  /* screen bot page */
+  .botstage { position: relative; height: 210px; overflow: hidden; border-radius: 22px; background: radial-gradient(120% 90% at 50% 110%, color-mix(in srgb, var(--accent) 18%, transparent), transparent 60%), var(--surface); }
+  .botstage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .botstage .float { position: absolute; right: 14px; top: 14px; }
 
   /* link card */
   .link { padding: 20px; display: flex; gap: 18px; align-items: center; }
-  .link .badge { width: 64px; height: 64px; border-radius: 18px; background: rgba(237,241,243,.05); display: grid; place-items: center; flex: none; }
+  .link .badge { width: 68px; height: 68px; border-radius: 20px; background: var(--chip); display: grid; place-items: center; flex: none; }
   .link .t { flex: 1; }
   .link .t b { font-size: 17px; }
-  .link .t p { margin: 4px 0 0; color: var(--ink-2); }
-  .steps { margin: 14px 0 0; padding: 0 0 0 18px; color: var(--ink-2); }
-  .steps li { margin: 4px 0; }
+  .link .t p { margin: 4px 0 0; color: var(--soft); }
+  .steps { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 8px; counter-reset: s; }
+  .steps li { counter-increment: s; display: flex; gap: 12px; align-items: center; color: var(--soft); }
+  .steps li::before { content: counter(s); width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: var(--chip); color: var(--ink); font-size: 12px; font-weight: 700; flex: none; }
 
   /* toast */
-  .toast { position: fixed; left: calc(50% + 114px); bottom: 26px; transform: translate(-50%, 20px); opacity: 0; padding: 11px 18px; border-radius: 999px; background: rgba(26,35,40,.96); border: 1px solid var(--line-2); box-shadow: 0 20px 50px -10px rgba(0,0,0,.7); font-weight: 500; transition: opacity .25s, transform .35s cubic-bezier(.22,1,.36,1); pointer-events: none; max-width: 520px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; z-index: 9; }
-  .toast.show { opacity: 1; transform: translate(-50%, 0); }
-  .foot { margin-top: 26px; color: var(--ink-3); font-size: 12.5px; }
-  .foot a { color: var(--ink-2); }
-  @media (max-width: 980px) { .hero { grid-template-columns: 1fr; } .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  /* the web version: no desktop pet, and it fits a phone */
-  body.web aside { padding-top: 22px; -webkit-app-region: none; }
-  body.web .drag { height: 10px; }
-  body.web [data-page="pet"] { display: none; }
+  .toast { position: fixed; left: calc(50% + 118px); bottom: 28px; transform: translate(-50%, 24px) scale(.96); opacity: 0; padding: 12px 20px; border-radius: 999px; background: var(--glass); backdrop-filter: blur(16px) saturate(1.4); -webkit-backdrop-filter: blur(16px) saturate(1.4); border: 1px solid var(--line-2); box-shadow: 0 22px 50px -14px rgba(0,0,0,.6); font-weight: 600; transition: opacity .25s, transform .45s cubic-bezier(.3,1.5,.5,1); pointer-events: none; max-width: min(540px, 90vw); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; z-index: 20; }
+  .toast.show { opacity: 1; transform: translate(-50%, 0) scale(1); }
+  .foot { margin-top: 28px; color: var(--faint); font-size: 12.5px; }
+  .foot a { color: var(--soft); }
+
+  /* the screen bot on a web page lives in this layer */
+  #petLayer { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; z-index: 15; pointer-events: none; background: transparent; color-scheme: normal; }
+
+  @media (max-width: 1000px) { .hero { grid-template-columns: 1fr; } .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  /* narrow, a phone: the phone app's floating pill bar along the bottom */
   @media (max-width: 760px) {
-    body { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+    body { display: block; }
     html, body { overflow: auto; height: auto; }
-    aside::-webkit-scrollbar { display: none; }
-    aside { scrollbar-width: none; position: sticky; top: 0; z-index: 5; flex-direction: row; align-items: center; gap: 10px; padding: 10px 12px !important; overflow-x: auto; border-right: 0; border-bottom: 1px solid var(--line); }
-    .brand { padding: 0 6px 0 0; }
-    .brand b { display: none; }
-    nav { display: flex; gap: 4px; }
-    .tab { padding: 8px 12px; white-space: nowrap; font-size: 14px; }
-    .tab svg { display: none; }
-    .conn { margin: 0 0 0 auto; width: auto; flex: none; padding: 8px 10px; }
-    .conn small { display: none; }
+    aside { position: fixed; z-index: 12; left: 50%; bottom: 14px; transform: translateX(-50%); width: min(440px, calc(100% - 24px)); padding: 7px !important; flex-direction: row; border: 1px solid var(--line-2); border-radius: 999px; background: var(--glass); backdrop-filter: blur(18px) saturate(1.4); -webkit-backdrop-filter: blur(18px) saturate(1.4); box-shadow: 0 18px 40px -16px rgba(0,0,0,.6); }
+    .brand, .conn { display: none; }
+    nav { display: flex; flex: 1; justify-content: space-between; gap: 0; }
+    .tab { width: 52px; height: 48px; padding: 0; justify-content: center; border-radius: 999px; font-size: 0; gap: 0; }
+    .tab svg { width: 24px; height: 24px; }
+    .navpill { width: 52px; height: 48px; border-radius: 999px; }
     main { height: auto; overflow: visible; }
-    .page { padding: 4px 16px 32px; }
-    h1 { font-size: 26px; }
+    .page { padding: 8px 16px 110px; }
+    .mobilebar { display: flex !important; }
+    h1 { font-size: 27px; }
     .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .alarm { flex-wrap: wrap; }
-    .toast { left: 50%; }
+    .toast { left: 50%; bottom: 92px; }
+    #petLayer { height: calc(100% - 76px); }   /* Xeno walks on top of the pill bar */
   }
+  .mobilebar { display: none; align-items: center; gap: 10px; padding: 14px 16px 0; }
+  .mobilebar canvas { width: 32px; height: 32px; }
+  .mobilebar b { font-size: 18px; font-weight: 700; letter-spacing: -.02em; }
+  .mobilebar b span { color: var(--accent); }
+  .mobilebar .conn { display: flex; margin: 0 0 0 auto; width: auto; padding: 8px 12px; border-radius: 999px; }
+  .mobilebar .conn small { display: none; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
 </head>
 <body>
 <aside>
-  <div class="brand"><canvas id="logo" width="68" height="68"></canvas><b>xeno<span>Pet</span></b></div>
+  <div class="brand"><canvas id="logo" width="72" height="72"></canvas><b>xeno<span>Pet</span></b></div>
   <nav id="tabs">
-    <button class="tab on" data-page="home"><svg viewBox="0 0 20 20"><path d="M3.5 9 10 3.5 16.5 9v7a1 1 0 0 1-1 1h-3.5v-5h-4v5H4.5a1 1 0 0 1-1-1Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>Home</button>
-    <button class="tab" data-page="faces"><svg viewBox="0 0 20 20"><rect x="2.5" y="4" width="15" height="12" rx="3.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M7 8.5v1.5m6-1.5V10M7.5 13c1.5 1 3.5 1 5 0" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>Faces &amp; screens</button>
-    <button class="tab" data-page="character"><svg viewBox="0 0 20 20"><path d="M10 17.5s-6-3.4-6-8.5a3.5 3.5 0 0 1 6-2.4A3.5 3.5 0 0 1 16 9c0 5.1-6 8.5-6 8.5Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>Character</button>
-    <button class="tab" data-page="alarms"><svg viewBox="0 0 20 20"><circle cx="10" cy="11" r="6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 8v3.2l2 1.5M3.5 4.5l2.5-2M16.5 4.5l-2.5-2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>Alarms &amp; sleep</button>
-    <button class="tab" data-page="pet"><svg viewBox="0 0 20 20"><rect x="2.5" y="3.5" width="15" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M7 17h6m-3-3.5V17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>Desktop pet</button>
-    <button class="tab" data-page="settings"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="2.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 2.5v2m0 11v2m7.5-7.5h-2m-11 0h-2m12.8-5.3-1.4 1.4M6.1 13.9l-1.4 1.4m10.6 0-1.4-1.4M6.1 6.1 4.7 4.7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>Settings</button>
+    <span class="navpill" id="navPill"></span>
+    <button class="tab on" data-page="home" title="Home"><svg viewBox="0 0 24 24"><rect x="3.5" y="6" width="17" height="12.5" rx="4.5" fill="none" stroke="currentColor" stroke-width="1.9"/><circle cx="9.5" cy="12.2" r="1.35" fill="currentColor"/><circle cx="14.5" cy="12.2" r="1.35" fill="currentColor"/></svg>Home</button>
+    <button class="tab" data-page="faces" title="Faces & screens"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M8.6 14.2c1.8 1.9 5 1.9 6.8 0" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><circle cx="9.2" cy="10" r="1.15" fill="currentColor"/><circle cx="14.8" cy="10" r="1.15" fill="currentColor"/></svg>Faces &amp; screens</button>
+    <button class="tab" data-page="character" title="Character"><svg viewBox="0 0 24 24"><path d="M12 19.5s-7.5-4.3-7.5-10.2A4.2 4.2 0 0 1 12 6.7a4.2 4.2 0 0 1 7.5 2.6c0 5.9-7.5 10.2-7.5 10.2Z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg>Character</button>
+    <button class="tab" data-page="alarms" title="Alarms & sleep"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="6.8" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M12 9.6v3.6l2.4 1.5M4.5 5.8l2.6-2.2M19.5 5.8l-2.6-2.2M7.2 19.5l-1.3 1.6M16.8 19.5l1.3 1.6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>Alarms &amp; sleep</button>
+    <button class="tab" data-page="pet" title="Screen bot"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12.5" rx="2.8" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M9 20.5h6M12 16.5v4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><rect x="8.5" y="8" width="7" height="5" rx="1.8" fill="currentColor" opacity=".9"/></svg>Screen bot</button>
+    <button class="tab" data-page="settings" title="Settings"><svg viewBox="0 0 24 24"><path d="M4 8h11M19 8h1M4 16h2M10 16h10" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><circle cx="17" cy="8" r="2.3" fill="none" stroke="currentColor" stroke-width="1.9"/><circle cx="8" cy="16" r="2.3" fill="none" stroke="currentColor" stroke-width="1.9"/></svg>Settings</button>
   </nav>
   <button class="conn" id="conn"><span class="dot" id="connDot"></span><span><b id="connTitle">Not linked</b><small id="connSub">Link your real Xeno</small></span></button>
 </aside>
 
 <main id="main">
   <div class="drag"></div>
+  <div class="mobilebar"><canvas id="logo2" width="64" height="64"></canvas><b>xeno<span>Pet</span></b><button class="conn" id="conn2"><span class="dot" id="connDot2"></span><span><b id="connTitle2">Not linked</b></span></button></div>
 
   <!-- HOME -->
   <section class="page on" id="page-home">
@@ -225,6 +311,7 @@
         <div class="screen" id="screen">
           <canvas class="pet" id="petView"></canvas>
           <canvas id="oled" width="128" height="64" hidden></canvas>
+          <span class="live-tag"><i></i>LIVE</span>
           <span class="hint" id="screenHint">Your desktop Xeno</span>
         </div>
         <div class="row1">
@@ -233,16 +320,16 @@
         </div>
         <div class="needs">
           <h2>Quick moods</h2>
-          <div class="minimoods" id="miniMoods" style="margin-top:12px"></div>
+          <div class="minimoods" id="miniMoods"></div>
         </div>
       </div>
       <div class="side">
         <div class="needs">
           <div class="quick">
-            <button class="q" id="findBtn"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="2" fill="currentColor"/><path d="M6.5 6.5a5 5 0 0 0 0 7m7-7a5 5 0 0 1 0 7M4 4a8.5 8.5 0 0 0 0 12m12-12a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><b id="findTitle">Find my Xeno</b><small id="findSub">It chirps and flashes</small></button>
-            <button class="q" data-cmd="tap" data-hold="hold"><svg viewBox="0 0 20 20"><path d="M8 9V4.5a1.5 1.5 0 0 1 3 0V9l3.2.6a2 2 0 0 1 1.6 2.2l-.5 3.7A2 2 0 0 1 13.3 17H9.6a2 2 0 0 1-1.6-.8L5 12.4a1.4 1.4 0 0 1 2-1.9Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><b>Pat its head</b><small>Click to tap, hold to hold</small></button>
-            <button class="q" data-cmd="button" data-hold="button hold"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="6.5" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="10" cy="10" r="3" fill="currentColor"/></svg><b>Press the button</b><small>Hold for Xeno's menu</small></button>
-            <button class="q" data-cmd="intro"><svg viewBox="0 0 20 20"><path d="M10 2.5l1.8 4.6 4.7.4-3.6 3 1.1 4.8L10 12.8l-4 2.5 1.1-4.8-3.6-3 4.7-.4Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><b>Play the intro</b><small>The startup animation</small></button>
+            <button class="q" id="findBtn"><span class="ic"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="2" fill="currentColor"/><path class="wave" d="M6.5 6.5a5 5 0 0 0 0 7m7-7a5 5 0 0 1 0 7M4 4a8.5 8.5 0 0 0 0 12m12-12a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span><b id="findTitle">Find my Xeno</b><small id="findSub">It chirps and flashes</small></button>
+            <button class="q" data-cmd="tap" data-hold="hold"><span class="ic"><svg class="wig" viewBox="0 0 20 20"><path d="M8 9V4.5a1.5 1.5 0 0 1 3 0V9l3.2.6a2 2 0 0 1 1.6 2.2l-.5 3.7A2 2 0 0 1 13.3 17H9.6a2 2 0 0 1-1.6-.8L5 12.4a1.4 1.4 0 0 1 2-1.9Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg></span><b>Pat its head</b><small>Click to tap, hold to hold</small></button>
+            <button class="q" data-cmd="button" data-hold="button hold"><span class="ic"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="6.5" fill="none" stroke="currentColor" stroke-width="1.7"/><circle class="press" cx="10" cy="10" r="3" fill="currentColor" style="transform-origin:10px 10px"/></svg></span><b>Press the button</b><small>Hold for Xeno's menu</small></button>
+            <button class="q" data-cmd="intro"><span class="ic"><svg class="spin" viewBox="0 0 20 20"><path d="M10 2.5l1.8 4.6 4.7.4-3.6 3 1.1 4.8L10 12.8l-4 2.5 1.1-4.8-3.6-3 4.7-.4Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg></span><b>Play the intro</b><small>The startup animation</small></button>
           </div>
           <div class="lock"><p><b>Link your Xeno</b> to control it from here.</p><button class="btn" data-link>Link Xeno</button></div>
         </div>
@@ -250,14 +337,18 @@
           <input id="sayText" maxlength="70" placeholder="Say something on Xeno's screen…" autocomplete="off">
           <button class="btn" id="sayBtn" disabled>Send</button>
         </form>
-        <div class="card now">
-          <span class="art"><svg viewBox="0 0 20 20" width="20" height="20"><path d="M8 15.5V4.5l9-2v11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="5.5" cy="15.5" r="2.5" fill="currentColor"/><circle cx="14.5" cy="13.5" r="2.5" fill="currentColor"/></svg></span>
-          <span class="t"><b id="songTitle">Nothing playing</b><small id="songArtist">Songs from your phone show here</small></span>
+        <div class="card music" id="music">
+          <div class="top">
+            <span class="art"><span class="eq"><i></i><i></i><i></i><i></i></span></span>
+            <span class="t"><b id="songTitle">Nothing playing</b><small id="songArtist">Music from your phone shows here</small></span>
+          </div>
           <span class="ctl needs">
-            <button class="ico-btn" data-cmd="previous" title="Previous"><svg viewBox="0 0 20 20"><path d="M6 4v12m10-11-7 5 7 5Z" fill="currentColor" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg></button>
-            <button class="ico-btn" data-cmd="play" title="Play or pause"><svg viewBox="0 0 20 20"><path d="M6 4l10 6-10 6Z" fill="currentColor"/></svg></button>
-            <button class="ico-btn" data-cmd="next" title="Next"><svg viewBox="0 0 20 20"><path d="M14 4v12M4 5l7 5-7 5Z" fill="currentColor" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg></button>
+            <button class="ico-btn" data-cmd="previous" title="Previous song"><svg viewBox="0 0 20 20"><path d="M5.5 4v12m10-11-7 5 7 5Z" fill="currentColor" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg></button>
+            <button class="ico-btn big" data-cmd="play" title="Play or pause"><svg class="play" viewBox="0 0 20 20"><path d="M6.5 4.2l9.5 5.8-9.5 5.8Z" fill="currentColor" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg><svg class="pause" viewBox="0 0 20 20"><path d="M6.5 4.5v11M13.5 4.5v11" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button>
+            <button class="ico-btn" data-cmd="next" title="Next song"><svg viewBox="0 0 20 20"><path d="M14.5 4v12M4.5 5l7 5-7 5Z" fill="currentColor" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg></button>
+            <button class="ico-btn" data-cmd="music" title="Show the song on Xeno"><svg viewBox="0 0 20 20"><rect x="2.5" y="4.5" width="15" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8.5 12.5V8l4-1v4.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg></button>
           </span>
+          <p class="mhint" id="musicHint">Xeno is the remote for your phone's music: play a song on the phone linked to Xeno, then control it here.</p>
         </div>
       </div>
     </div>
@@ -279,15 +370,15 @@
   <!-- CHARACTER -->
   <section class="page" id="page-character">
     <h1>Character</h1>
-    <p class="lede">How Xeno's face looks, and which coat it wears.</p>
+    <p class="lede">How Xeno's eyes look, and which coat it wears.</p>
     <div class="needs">
-      <div class="lock"><p><b>Link your Xeno</b> to switch its face.</p><button class="btn" data-link>Link Xeno</button></div>
-      <h2>Face on your Xeno</h2>
+      <div class="lock"><p><b>Link your Xeno</b> to switch its eyes.</p><button class="btn" data-link>Link Xeno</button></div>
+      <h2>Eyes on your Xeno</h2>
       <div class="cards" id="faceLooks"></div>
     </div>
     <h2>Coat</h2>
     <div class="cards" id="coats"></div>
-    <p class="note">The coat changes your desktop pet, and tells your real Xeno which coat it's wearing.</p>
+    <p class="note">The coat dresses your screen bot, and tells your real Xeno which coat it's wearing.</p>
   </section>
 
   <!-- ALARMS -->
@@ -308,22 +399,26 @@
     </div>
   </section>
 
-  <!-- DESKTOP PET -->
+  <!-- SCREEN BOT -->
   <section class="page" id="page-pet">
-    <h1>Desktop pet</h1>
-    <p class="lede">A little Xeno that lives along the bottom of your screen.</p>
+    <h1>Screen bot</h1>
+    <p class="lede"><span class="desk-only">A little Xeno that lives along the bottom of your screen, over every app.</span><span class="web-only">A little Xeno that walks along the bottom of this page. Pop it out and it floats over your other windows too.</span></p>
+    <div class="botstage card" style="margin-top:22px"><canvas id="stage"></canvas>
+      <button class="btn float web-only" id="floatBtn"><svg viewBox="0 0 20 20"><rect x="2.5" y="4" width="15" height="12" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="10" y="10" width="6" height="4.5" rx="1" fill="currentColor"/></svg><span id="floatText">Float over other windows</span></button>
+    </div>
+    <p class="note web-only" id="floatNote"></p>
     <h2>Make it</h2>
     <div class="tiles" id="petDo"></div>
     <h2>On your screen</h2>
     <div class="card rows">
-      <label class="row"><span class="t"><b>Show xenoPet</b><small>Lives along the bottom of your screen</small></span><span class="switch"><input type="checkbox" data-key="petOn"><i></i></span></label>
+      <label class="row"><span class="t"><b>Show the screen bot</b><small class="desk-only">Lives along the bottom of your screen</small><small class="web-only">Walks along the bottom of this page</small></span><span class="switch"><input type="checkbox" data-key="petOn"><i></i></span></label>
       <label class="row"><span class="t"><b>Walk around</b><small>Strolls, hops and dances on its own</small></span><span class="switch"><input type="checkbox" data-key="walk"><i></i></span></label>
       <label class="row"><span class="t"><b>Talk now and then</b><small>Hellos, the hour, and stretch reminders</small></span><span class="switch"><input type="checkbox" data-key="chatty"><i></i></span></label>
       <label class="row"><span class="t"><b>Nap when you're away</b><small>Sleeps after 3 minutes without the mouse or keys</small></span><span class="switch"><input type="checkbox" data-key="sleepIdle"><i></i></span></label>
-      <div class="row"><span class="t"><b>Size</b><small>How big xenoPet is on your screen</small></span><input type="range" min="0.6" max="1.8" step="0.05" id="size"></div>
-      <label class="row"><span class="t"><b>Start with the computer</b><small>xenoPet is there when you log in</small></span><span class="switch"><input type="checkbox" data-key="atLogin"><i></i></span></label>
+      <div class="row"><span class="t"><b>Size</b><small>How big Xeno is on your screen</small></span><input type="range" min="0.6" max="1.8" step="0.05" id="size"></div>
+      <label class="row desk-only"><span class="t"><b>Start with the computer</b><small>xenoPet is there when you log in</small></span><span class="switch"><input type="checkbox" data-key="atLogin"><i></i></span></label>
     </div>
-    <p class="note">Drag xenoPet to pick it up, throw it, click it for hearts, double-click to open this window, right-click for the menu.</p>
+    <p class="note">Drag Xeno to pick it up and throw it, click it for hearts, hold it still for 3 seconds to open this window<span class="desk-only">, right-click for the menu</span>.</p>
   </section>
 
   <!-- SETTINGS -->
@@ -332,7 +427,7 @@
     <p class="lede">Your Xeno and this app.</p>
     <h2>Your Xeno</h2>
     <div class="card link">
-      <div class="badge"><canvas id="badge" width="128" height="128" style="width:64px;height:64px"></canvas></div>
+      <div class="badge"><canvas id="badge" width="136" height="136" style="width:68px;height:68px"></canvas></div>
       <div class="t"><b id="linkTitle">Link your real Xeno</b><p id="linkText"></p></div>
       <button class="btn" id="linkBtn">Link</button>
     </div>
@@ -341,9 +436,16 @@
       <li>Turn on Bluetooth on this computer.</li>
       <li>Press Link, then tap Xeno on its head when it asks.</li>
     </ol>
+    <h2>Look</h2>
+    <div class="card rows">
+      <div class="row"><span class="t"><b>Theme</b><small>Like the phone app: dark, light, or as your computer is</small></span>
+        <span class="seg" id="themeSeg"><button data-theme="system">Auto</button><button data-theme="dark">Dark</button><button data-theme="light">Light</button></span></div>
+    </div>
     <h2>About</h2>
     <div class="card rows">
       <div class="row"><span class="t"><b>xenoPet</b><small id="ver"></small></span><a class="btn ghost" href="https://www.xenopeats.com/#apps" target="_blank">Check for updates</a></div>
+      <div class="row desk-only"><span class="t"><b>Use it in your browser</b><small>The same xenoPet at xenopeats.com/pet, nothing to install</small></span><a class="btn ghost" href="https://www.xenopeats.com/pet/" target="_blank">Open in browser</a></div>
+      <div class="row web-only"><span class="t"><b>Get the app for Mac and Windows</b><small>The screen bot over every app, and it starts with your computer</small></span><a class="btn ghost" href="https://www.xenopeats.com/#apps" target="_blank">Download</a></div>
       <div class="row"><span class="t"><b>Need help?</b><small>Message the Xenopeats team on WhatsApp</small></span><a class="btn ghost" href="https://wa.me/8801580849902" target="_blank">WhatsApp</a></div>
     </div>
     <p class="foot">Made by Xenopeats · <a href="https://www.xenopeats.com" target="_blank">xenopeats.com</a></p>

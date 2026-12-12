@@ -268,6 +268,40 @@
         for (const x of [LEFT - 4, RIGHT + 4]) { ctx.beginPath(); ctx.ellipse(x, MIDDLE + 16, 8, 3, 0, 0, Math.PI * 2); ctx.fill(); }
         ctx.globalAlpha = 1;
         break;
+      case 'bored':                    // flat, half shut, looking away
+        for (const x of [LEFT, RIGHT]) {
+          block(ctx, x + dx - 3, MIDDLE + 5, 31, 34, Math.min(open, 0.38));
+          ctx.fillRect(x + dx - 18, MIDDLE - 2, 30, 2.5);
+        }
+        break;
+      case 'suspicious':               // one eye squints, both look sideways
+        block(ctx, LEFT + 6, MIDDLE + 4, 31, 34, Math.min(open, 0.3));
+        block(ctx, RIGHT + 6, MIDDLE, 31, 34, Math.min(open, 0.75));
+        break;
+      case 'glitch': {                 // the blocks tear sideways now and then
+        const tear = Math.floor(t / 90) % 7 === 0;
+        for (const x of [LEFT, RIGHT]) {
+          for (let row = 0; row < 5; row++) {
+            const shift = tear ? ((row * 37 + Math.floor(t / 90)) % 11) - 5 : (row === 2 ? Math.sin(t * 0.02) * 2 : 0);
+            ctx.fillRect(x - 15 + shift, MIDDLE - 17 + row * 7, 30, 5);
+          }
+        }
+        break;
+      }
+      case 'electric':                 // a bolt in each eye, flickering
+        ctx.globalAlpha = 0.75 + 0.25 * Math.sin(t * 0.04);
+        for (const x of [LEFT, RIGHT]) {
+          ctx.beginPath();
+          ctx.moveTo(x + 4, MIDDLE - 18); ctx.lineTo(x - 9, MIDDLE + 3); ctx.lineTo(x - 1, MIDDLE + 3);
+          ctx.lineTo(x - 5, MIDDLE + 18); ctx.lineTo(x + 10, MIDDLE - 3); ctx.lineTo(x + 2, MIDDLE - 3); ctx.closePath(); ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+        break;
+      case 'dollar':                   // $ $
+        ctx.font = '800 38px ui-rounded, "SF Pro Rounded", "Segoe UI", system-ui, sans-serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        for (const x of [LEFT, RIGHT]) ctx.fillText('$', x + dx, MIDDLE + 2 + Math.sin(t * 0.006 + x) * 1.5);
+        break;
       case 'say':
         words(ctx, f.text || '', t - (f.since || 0));
         break;

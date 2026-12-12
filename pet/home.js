@@ -1,13 +1,32 @@
 /* xenoPet's window: the real Xeno's live screen, its faces, character, alarms and sleep (the same commands the
-   Android app sends), the desktop pet, and the link. */
+   Android app sends), the screen bot, and the link. The same page runs in the Mac and Windows app and in the
+   browser (www.xenopeats.com/pet, see web/web.js). */
 (async function () {
   const $ = (id) => document.getElementById(id);
+  const web = window.xeno.platform === 'web';
   if (window.xeno.platform === 'win32') document.body.classList.add('win');
-  if (window.xeno.platform === 'web') document.body.classList.add('web');
+  if (web) document.body.classList.add('web');
   let settings = await window.xeno.settings();
   $('ver').textContent = 'Version ' + (await window.xeno.version());
   let linked = false;
   const real = { scene: '', mood: '', on: true, look: '', body: '', frameAt: 0 };
+  const now = () => performance.now();
+
+  // ---------- Theme: dark, light, or as the computer is (the phone app's two looks) ----------
+
+  const darkMQ = matchMedia('(prefers-color-scheme: dark)');
+  function applyTheme() {
+    const pick = settings.theme || 'system';
+    document.documentElement.dataset.theme = pick === 'system' ? (darkMQ.matches ? 'dark' : 'light') : pick;
+    for (const b of document.querySelectorAll('#themeSeg button')) b.classList.toggle('on', b.dataset.theme === pick);
+  }
+  darkMQ.addEventListener('change', applyTheme);
+  $('themeSeg').addEventListener('click', async (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    settings = await window.xeno.set({ theme: b.dataset.theme });
+    applyTheme();
+  });
+  applyTheme();
 
   // ---------- Talking to the real Xeno ----------
 
@@ -19,50 +38,86 @@
   }
 
   let toastTimer = null;
-  function toast(text) {
+  function toast(text, ms) {
     const t = $('toast');
     t.textContent = text;
-    t.classList.add('show');
+    t.classList.remove('show'); void t.offsetWidth; t.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => t.classList.remove('show'), 2400);
+    toastTimer = setTimeout(() => t.classList.remove('show'), ms || 2400);
   }
+
+  // a soft ripple where a button is pressed
+  document.addEventListener('pointerdown', (e) => {
+    const b = e.target.closest('.btn, .q, .tile, .ico-btn, .ccard');
+    if (!b) return;
+    const r = b.getBoundingClientRect(), size = Math.max(r.width, r.height) * 2.2;
+    const s = document.createElement('span');
+    s.className = 'rip';
+    s.style.cssText = 'width:' + size + 'px;height:' + size + 'px;left:' + (e.clientX - r.left - size / 2) + 'px;top:' + (e.clientY - r.top - size / 2) + 'px';
+    b.appendChild(s);
+    setTimeout(() => s.remove(), 650);
+  });
 
   // ---------- Pages ----------
 
-  function go(page) {
-    for (const b of document.querySelectorAll('.tab')) b.classList.toggle('on', b.dataset.page === page);
-    for (const p of document.querySelectorAll('.page')) p.classList.toggle('on', p.id === 'page-' + page);
+  let page = 'home';
+  function placePill(animate) {
+    const on = document.querySelector('.tab.on'), pill = $('navPill');
+    if (!on) return;
+    if (!animate) pill.style.transition = 'none';
+    pill.style.transform = 'translate(' + on.offsetLeft + 'px,' + on.offsetTop + 'px)';
+    pill.style.width = on.offsetWidth + 'px';
+    if (!animate) { void pill.offsetWidth; pill.style.transition = ''; }
+  }
+  function go(to) {
+    page = to;
+    for (const b of document.querySelectorAll('.tab')) b.classList.toggle('on', b.dataset.page === to);
+    for (const p of document.querySelectorAll('.page')) {
+      const show = p.id === 'page-' + to;
+      p.classList.toggle('on', show);
+      if (show) [...p.children].forEach((c, i) => c.style.setProperty('--i', Math.min(i, 10)));
+    }
+    placePill(true);
     $('main').scrollTop = 0;
+    if (innerWidth <= 760) scrollTo(0, 0);
   }
   $('tabs').addEventListener('click', (e) => { const b = e.target.closest('.tab'); if (b) go(b.dataset.page); });
-  $('conn').onclick = () => go('settings');
+  addEventListener('resize', () => placePill(false));
+  $('conn').onclick = $('conn2').onclick = () => go('settings');
   document.addEventListener('click', (e) => { if (e.target.closest('[data-link]')) { go('settings'); startLink(); } });
+  requestAnimationFrame(() => placePill(false));
+  window.xeno.onOpenPage && window.xeno.onOpenPage((p) => go(p || 'home'));
 
   const h = new Date().getHours();
   $('hello').textContent = h < 5 ? 'Good night' : h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
 
-  // ---------- The logo and badge ----------
+  // ---------- Small drawings: the logo, the badge ----------
 
-  const logo = $('logo').getContext('2d');
-  logo.translate(34, 62); logo.scale(0.42, 0.42);
-  XenoDraw.bot(logo, { look: 'xeno', t: 0, face: { mood: 'happy', open: 1 } });
-  const badge = $('badge').getContext('2d');
-  badge.translate(64, 116); badge.scale(0.8, 0.8);
-  XenoDraw.bot(badge, { look: 'xeno', t: 0, face: { mood: 'sleepy', open: 0 } });
+  function drawBotInto(canvas, x, y, s, look, face) {
+    const c = canvas.getContext('2d');
+    c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, canvas.width, canvas.height);
+    c.translate(x, y); c.scale(s, s);
+    XenoDraw.bot(c, { look, t: now(), face });
+  }
+  function drawLogos() {
+    drawBotInto($('logo'), 36, 66, 0.44, settings.look, { mood: 'happy', open: 1 });
+    drawBotInto($('logo2'), 32, 59, 0.39, settings.look, { mood: 'happy', open: 1 });
+    drawBotInto($('badge'), 68, 124, 0.85, settings.look, { mood: linked ? 'happy' : 'sleepy', open: linked ? 1 : 0 });
+  }
 
-  // ---------- The big screen: the real Xeno's screen when linked, the desktop pet when not ----------
+  // ---------- The big screen: the real Xeno's screen when linked, the screen bot when not ----------
 
   const screen = $('screen'), oled = $('oled'), oledCtx = oled.getContext('2d'), petView = $('petView'), petCtx = petView.getContext('2d');
   const pixels = document.createElement('canvas');
-  const view = { lookX: 0, lookY: 0, blinkAt: 0, blinkStart: -1e9, mood: 'neutral', moodUntil: 0 };
+  const view = { lookX: 0, lookY: 0, blinkAt: 0, blinkStart: -1e9, mood: 'neutral', moodUntil: 0, hop: 0 };
   let mx = null, my = null, lookSent = 0;
 
   screen.addEventListener('mousemove', (e) => {
     const r = screen.getBoundingClientRect();
     mx = e.clientX - r.left; my = e.clientY - r.top;
     // Xeno 2.7 and later look where the pointer is on its picture
-    if (linked && showingReal() && performance.now() - lookSent > 90) {
-      lookSent = performance.now();
+    if (linked && showingReal() && now() - lookSent > 90) {
+      lookSent = now();
       const x = Math.round(((mx / r.width) * 2 - 1) * 100), y = Math.round(((my / r.height) * 2 - 1) * 100);
       window.xeno.command('look ' + x + ' ' + y);
     }
@@ -70,44 +125,139 @@
   screen.addEventListener('mouseleave', () => { mx = my = null; });
   screen.addEventListener('click', () => {
     if (linked) send('tap');
-    else { view.mood = 'love'; view.moodUntil = performance.now() + 1500; }
+    else { view.mood = 'love'; view.moodUntil = now() + 1500; view.hop = now(); }
   });
 
-  function showingReal() { return linked && performance.now() - real.frameAt < 4000; }
+  function showingReal() { return linked && now() - real.frameAt < 4000; }
 
-  function draw(t) {
+  function blinkOpen(state, t) {
+    if (t > state.blinkAt) { state.blinkStart = t; state.blinkAt = t + 2400 + Math.random() * 3200; }
+    const since = t - state.blinkStart;
+    return since < 220 ? Math.abs(Math.cos((since / 220) * Math.PI)) : 1;
+  }
+
+  function drawHero(t) {
     const live = showingReal();
     oled.hidden = !live; petView.hidden = live;
-    $('screenHint').textContent = live ? 'Live from your Xeno · move the pointer, Xeno looks' : linked ? 'Waiting for Xeno’s screen…' : 'Link your Xeno to see its screen here, live';
+    screen.classList.toggle('live', live);
+    $('screenHint').textContent = live ? 'Move the pointer here and Xeno looks' : linked ? 'Waiting for Xeno’s screen…' : 'Link your Xeno to see its screen here, live';
     if (live) {
       oledCtx.imageSmoothingEnabled = false;
       oledCtx.clearRect(0, 0, 128, 64);
       oledCtx.drawImage(pixels, 0, 0);
-    } else {
-      const dpr = devicePixelRatio || 1, w = petView.clientWidth, hh = petView.clientHeight;
-      if (petView.width !== Math.round(w * dpr)) { petView.width = Math.round(w * dpr); petView.height = Math.round(hh * dpr); }
-      petCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      petCtx.clearRect(0, 0, w, hh);
-      const g = petCtx.createRadialGradient(w / 2, hh * 0.9, 10, w / 2, hh * 0.7, w * 0.6);
-      g.addColorStop(0, 'rgba(60,80,90,.45)'); g.addColorStop(1, 'rgba(0,0,0,0)');
-      petCtx.fillStyle = g; petCtx.fillRect(0, 0, w, hh);
-      if (view.moodUntil && t > view.moodUntil) { view.mood = 'neutral'; view.moodUntil = 0; }
-      if (t > view.blinkAt) { view.blinkStart = t; view.blinkAt = t + 2400 + Math.random() * 3000; }
-      const since = t - view.blinkStart, open = since < 220 ? Math.abs(Math.cos((since / 220) * Math.PI)) : 1;
-      const s = hh / 175, cx = w / 2, floor = hh * 0.9;
-      let gx = Math.sin(t * 0.0007) * 4, gy = Math.cos(t * 0.0009) * 2;
-      if (mx != null) { gx = Math.max(-1, Math.min(1, (mx - cx) / 160)) * 8; gy = Math.max(-1, Math.min(1, (my - (floor - 80 * s)) / 120)) * 6; }
-      view.lookX += (gx - view.lookX) * 0.15; view.lookY += (gy - view.lookY) * 0.15;
-      petCtx.fillStyle = 'rgba(0,0,0,.35)';
-      petCtx.beginPath(); petCtx.ellipse(cx, floor, 52 * s, 8 * s, 0, 0, Math.PI * 2); petCtx.fill();
-      petCtx.save(); petCtx.translate(cx, floor); petCtx.scale(s, s);
-      XenoDraw.bot(petCtx, { look: settings.look, t, squash: 1 + Math.sin(t * 0.0025) * 0.015, lean: Math.sin(t * 0.0011) * 0.03,
-        armR: view.mood === 'love' ? 0.6 : 0, face: { mood: view.mood, open, lookX: view.lookX, lookY: view.lookY } });
-      petCtx.restore();
+      return;
     }
-    requestAnimationFrame(draw);
+    const dpr = devicePixelRatio || 1, w = petView.clientWidth, hh = petView.clientHeight;
+    if (!w) return;
+    if (petView.width !== Math.round(w * dpr)) { petView.width = Math.round(w * dpr); petView.height = Math.round(hh * dpr); }
+    petCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    petCtx.clearRect(0, 0, w, hh);
+    const g = petCtx.createRadialGradient(w / 2, hh * 0.92, 10, w / 2, hh * 0.7, w * 0.6);
+    g.addColorStop(0, 'rgba(90,110,125,.42)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+    petCtx.fillStyle = g; petCtx.fillRect(0, 0, w, hh);
+    if (view.moodUntil && t > view.moodUntil) { view.mood = 'neutral'; view.moodUntil = 0; }
+    const open = blinkOpen(view, t);
+    const s = hh / 175, cx = w / 2, floor = hh * 0.9;
+    const hopT = (t - view.hop) / 420, lift = hopT < 1 ? Math.sin(hopT * Math.PI) * 26 * s : 0;
+    let gx = Math.sin(t * 0.0007) * 4, gy = Math.cos(t * 0.0009) * 2;
+    if (mx != null) { gx = Math.max(-1, Math.min(1, (mx - cx) / 160)) * 8; gy = Math.max(-1, Math.min(1, (my - (floor - 80 * s)) / 120)) * 6; }
+    view.lookX += (gx - view.lookX) * 0.15; view.lookY += (gy - view.lookY) * 0.15;
+    petCtx.fillStyle = 'rgba(0,0,0,.4)';
+    petCtx.beginPath(); petCtx.ellipse(cx, floor, (52 - lift / s * 0.4) * s, 8 * s, 0, 0, Math.PI * 2); petCtx.fill();
+    petCtx.save(); petCtx.translate(cx, floor - lift); petCtx.scale(s, s);
+    XenoDraw.bot(petCtx, { look: settings.look, t, squash: 1 + Math.sin(t * 0.0025) * 0.015, lean: Math.sin(t * 0.0011) * 0.03,
+      armR: view.mood === 'love' ? 0.6 : 0, armL: view.mood === 'love' ? 0.6 : 0, face: { mood: view.mood, open, lookX: view.lookX, lookY: view.lookY } });
+    petCtx.restore();
   }
-  requestAnimationFrame(draw);
+
+  // ---------- Faces drawn like Xeno's own screen (mood tiles, the quick moods, the eye cards) ----------
+
+  const faceCanvases = [];   // { cv, page, mood | eyes, state }
+  function faceCanvas(w, h, pageName, extra) {
+    const cv = document.createElement('canvas');
+    cv.width = w; cv.height = h;
+    faceCanvases.push({ cv, page: pageName, state: { blinkAt: Math.random() * 3000, blinkStart: -1e9 }, ...extra });
+    return cv;
+  }
+  // Xeno's four eye styles, as the firmware draws them (see the phone app's character cards)
+  function drawEyes(c, kind, open, t, lookX) {
+    c.fillStyle = '#e9f1ff'; c.strokeStyle = '#e9f1ff';
+    c.shadowColor = 'rgba(190,215,255,.9)'; c.shadowBlur = 6;
+    const dx = lookX * 5;
+    if (kind === 'xeno') {
+      for (const x of [40, 88]) { const hh = Math.max(3, 30 * open); XenoDraw.roundRect(c, x - 14 + dx, 32 - hh / 2, 28, hh, 5); c.fill(); }
+    } else if (kind === 'dash') {
+      c.lineWidth = 5; c.lineCap = 'round';
+      c.beginPath(); c.moveTo(42 + dx, 32); c.lineTo(86 + dx, 32); c.stroke();
+    } else if (kind === 'mochi') {
+      for (const x of [42, 86]) { c.beginPath(); c.ellipse(x + dx, 32, 13, Math.max(2, 13 * open), 0, 0, Math.PI * 2); c.fill(); }
+    } else {   // luna: proud cat eyes with a slit
+      for (const [x, dir] of [[40, -1], [88, 1]]) {
+        c.save(); c.translate(x + dx, 33); c.scale(1, Math.max(0.12, open));
+        c.fillStyle = '#e9f1ff';
+        c.beginPath(); c.moveTo(-17, 0); c.quadraticCurveTo(0, -17, 17, 0); c.quadraticCurveTo(0, 13, -17, 0); c.fill();
+        c.shadowBlur = 0; c.fillStyle = '#05070a';
+        c.beginPath(); c.ellipse(dir * 1.5, -1, 2.6, 7.5, 0, 0, Math.PI * 2); c.fill();
+        c.restore();
+      }
+    }
+    c.shadowBlur = 0;
+  }
+  function drawFaces(t) {
+    for (const f of faceCanvases) {
+      if (f.page !== page || !f.cv.isConnected) continue;
+      const c = f.cv.getContext('2d'), k = f.cv.width / 128;
+      c.setTransform(k, 0, 0, k, 0, 0);
+      c.clearRect(0, 0, 128, 64);
+      const open = blinkOpen(f.state, t), lookX = Math.sin(t * 0.0009 + f.cv.width) * 0.6;
+      if (f.eyes) drawEyes(c, f.eyes, open, t, f.cv.parentElement.classList.contains('on') ? lookX : 0);
+      else XenoDraw.face(c, { mood: f.mood, open, lookX: lookX * 4, lookY: 0 }, t);
+    }
+  }
+
+  // ---------- The screen bot preview (its own page) ----------
+
+  const stage = $('stage'), stageCtx = stage.getContext('2d');
+  const bot = { act: 'idle', since: 0, mood: 'happy', blinkAt: 0, blinkStart: -1e9, hearts: [] };
+  function stageDo(what) { bot.act = what; bot.since = now(); if (what === 'love') for (let i = 0; i < 8; i++) bot.hearts.push({ x: (Math.random() - 0.5) * 70, born: now() + i * 90 }); }
+  function drawStage(t) {
+    const dpr = devicePixelRatio || 1, w = stage.clientWidth, hh = stage.clientHeight;
+    if (!w) return;
+    if (stage.width !== Math.round(w * dpr)) { stage.width = Math.round(w * dpr); stage.height = Math.round(hh * dpr); }
+    const c = stageCtx;
+    c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, w, hh);
+    const a = (t - bot.since) / 1000, s = 0.95 * settings.size * (hh / 210), floor = hh - 22;
+    let x = w / 2, y = floor, lean = 0, squash = 1 + Math.sin(t * 0.003) * 0.015, rot = 0, armL = 0, armR = 0, mood = 'neutral';
+    if (bot.act === 'dance' && a < 6) { lean = Math.sin(a * 9) * 0.16; y -= Math.abs(Math.sin(a * 9)) * 10; armL = armR = 0.5 + Math.sin(a * 9) * 0.4; mood = 'groove'; }
+    else if (bot.act === 'jump' && a < 1.2) { y -= Math.sin(Math.min(1, a / 0.7) * Math.PI) * 70; squash = a < 0.1 ? 0.85 : 1.05; mood = 'wow'; }
+    else if (bot.act === 'wave' && a < 2.5) { armR = 0.7 + Math.sin(a * 14) * 0.25; mood = 'happy'; }
+    else if (bot.act === 'love' && a < 2.4) { mood = 'love'; armL = armR = 0.6; }
+    else if (bot.act === 'spin' && a < 1.4) { rot = a / 1.4 * Math.PI * 2; mood = 'dizzy'; }
+    else if (bot.act === 'sleep' && a < 8) { mood = 'sleepy'; squash = 0.97 + Math.sin(t * 0.002) * 0.02; }
+    else if (bot.act === 'drop' && a < 1.6) { const k = Math.min(1, a / 0.55); y = -40 + (floor + 40) * k * k; if (a > 0.55) { const b = (a - 0.55) / 0.5; y = floor - Math.max(0, Math.sin(Math.min(1, b) * Math.PI)) * 26; } mood = 'wow'; }
+    else x += Math.sin(t * 0.0004) * Math.min(120, w / 4);
+    c.fillStyle = 'rgba(0,0,0,.28)';
+    c.beginPath(); c.ellipse(x, floor, 54 * s * Math.max(0.5, 1 - (floor - y) / 160), 7 * s, 0, 0, Math.PI * 2); c.fill();
+    c.save(); c.translate(x, y); c.rotate(rot); c.scale(s, s);
+    XenoDraw.bot(c, { look: settings.look, t, squash, lean, armL, armR, face: { mood, open: blinkOpen(bot, t), lookX: Math.sin(t * 0.0008) * 5 } });
+    c.restore();
+    bot.hearts = bot.hearts.filter((p) => t - p.born < 1400);
+    for (const p of bot.hearts) {
+      const k = (t - p.born) / 1400;
+      if (k < 0) continue;
+      c.globalAlpha = 1 - k; c.fillStyle = '#ff4d6d';
+      XenoDraw.heart(c, x + p.x, y - 120 * s - k * 70, 7);
+      c.globalAlpha = 1;
+    }
+  }
+
+  function frame(t) {
+    if (page === 'home') drawHero(t);
+    if (page === 'pet') drawStage(t);
+    drawFaces(t);
+    if (!drawLogos.at || t - drawLogos.at > 1000) { drawLogos.at = t; drawLogos(); }
+    requestAnimationFrame(frame);
+  }
 
   // ---------- What Xeno says ----------
 
@@ -116,19 +266,27 @@
     alarm: 'Alarm', findme: 'Finding', findphone: 'Finding phone', call: 'Call', mail: 'Mail', web: 'Wi-Fi page' };
   function sceneName(s) { return SCENES[s] || (s ? s[0].toUpperCase() + s.slice(1) : '—'); }
 
+  const song = { title: '', artist: '', playing: false };
+  function showSong() {
+    document.body.classList.toggle('has-song', !!song.title);
+    document.body.classList.toggle('playing', !!song.title && song.playing);
+    $('songTitle').textContent = song.title || 'Nothing playing';
+    $('songArtist').textContent = song.title ? (song.artist || 'Unknown artist') + (song.playing ? '' : ' · paused') : 'Music from your phone shows here';
+  }
+
   function heard(e) {
     if (!e) return;
     if (e.type === 'frame' && e.bytes) {
       XenoDraw.pixels(e.bytes instanceof Uint8Array ? e.bytes : new Uint8Array(Object.values(e.bytes)), pixels);
-      real.frameAt = performance.now();
+      real.frameAt = now();
     } else if (e.type === 'show') {
       Object.assign(real, { scene: e.scene, mood: e.mood, on: e.on, look: e.look, body: e.body });
       showReal();
     } else if (e.type === 'song') {
-      $('songTitle').textContent = e.title || 'Nothing playing';
-      $('songArtist').textContent = e.title ? (e.artist || '') + (e.playing ? '' : ' · paused') : 'Songs from your phone show here';
+      Object.assign(song, { title: e.title || '', artist: e.artist || '', playing: !!e.playing });
+      showSong();
     } else if (e.type === 'mail') {
-      toast('💬 ' + e.from + ': ' + e.text);
+      toast('💌 ' + e.from + ': ' + e.text, 6000);
     } else if (e.type === 'gone') {
       real.frameAt = 0;
     }
@@ -170,8 +328,24 @@
     b.addEventListener('pointerup', () => { clearTimeout(timer); if (!held) send(b.dataset.cmd, b.dataset.cmd === 'tap' ? 'Pat!' : 'Pressed'); });
     b.addEventListener('pointerleave', () => clearTimeout(timer));
   }
+  // Music: Xeno is the remote for the phone it is linked to. It passes Play and Next to the phone's player.
+  const MUSIC = { play: 'Play / pause', next: 'Next song', previous: 'Previous song' };
   for (const b of document.querySelectorAll('[data-cmd]:not([data-hold])')) {
-    b.addEventListener('click', () => send(b.dataset.cmd, { intro: 'Playing the intro', play: 'Play / pause', next: 'Next song', previous: 'Previous song' }[b.dataset.cmd]));
+    b.addEventListener('click', () => {
+      const cmd = b.dataset.cmd;
+      if (cmd === 'intro') return send('intro', 'Playing the intro');
+      if (cmd === 'music') return send('music', song.title ? 'The song is on Xeno' : 'Xeno shows the music screen');
+      if (!MUSIC[cmd]) return;
+      if (!linked) return send(cmd);
+      if (!song.title) {
+        window.xeno.command(cmd);   // the phone may still be playing; Xeno passes it on
+        toast('Xeno is the remote for your phone’s music: start a song on the phone linked to Xeno', 5200);
+        return;
+      }
+      window.xeno.command(cmd);
+      if (cmd === 'play') { song.playing = !song.playing; showSong(); toast(song.playing ? 'Playing' : 'Paused'); }
+      else toast(MUSIC[cmd]);
+    });
   }
 
   const sayText = $('sayText'), sayBtn = $('sayBtn');
@@ -186,13 +360,12 @@
   // ---------- Faces and screens ----------
 
   const MOODS = [
-    ['happy', 'Happy', '^‿^'], ['love', 'Love', '♥‿♥'], ['wink', 'Wink', '^‿~'], ['wow', 'Wow', 'O_O'], ['sleepy', 'Sleepy', '-_-'],
-    ['sad', 'Sad', 'ಥ_ಥ'], ['angry', 'Angry', '`皿´'], ['dizzy', 'Dizzy', '@_@'], ['glitch', 'Glitch', '▚▞▚'], ['cool', 'Cool', '■‿■'],
-    ['star', 'Star', '★‿★'], ['shy', 'Shy', '◕//◕'], ['bored', 'Bored', '¬_¬'], ['suspicious', 'Suspicious', '¬‿¬'],
-    ['groove', 'Singing', '♪‿♪'], ['electric', 'Electric', 'ϟ_ϟ'], ['dollar', 'Dollar', '$‿$'], ['neutral', 'Normal', '•‿•'],
+    ['happy', 'Happy'], ['love', 'Love'], ['wink', 'Wink'], ['wow', 'Wow'], ['sleepy', 'Sleepy'], ['sad', 'Sad'], ['angry', 'Angry'],
+    ['dizzy', 'Dizzy'], ['glitch', 'Glitch'], ['cool', 'Cool'], ['star', 'Star'], ['shy', 'Shy'], ['bored', 'Bored'],
+    ['suspicious', 'Suspicious'], ['groove', 'Singing'], ['electric', 'Electric'], ['dollar', 'Dollar'], ['neutral', 'Normal'],
   ];
-  const MOOD_TITLE = Object.fromEntries(MOODS.map(([k, n]) => [k, n]));
-  const ICON = (d) => '<svg viewBox="0 0 20 20"><path d="' + d + '" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const MOOD_TITLE = Object.fromEntries(MOODS);
+  const ICON = (d) => '<span class="ic"><svg viewBox="0 0 20 20"><path d="' + d + '" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>';
   const SCREENS = [
     ['auto', 'Face', 'Moods by itself', 'M3 5.5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2ZM7.5 8.5v1M12.5 8.5v1M7.5 12.5c1.4.9 3.6.9 5 0'],
     ['clock', 'Clock', 'The time, big', 'M10 3.5a6.5 6.5 0 1 1 0 13 6.5 6.5 0 0 1 0-13ZM10 6.5V10l2.5 1.5'],
@@ -201,62 +374,62 @@
     ['game', 'Jump game', 'Tap to jump', 'M4 15h12M7 15V9l3-3 3 3v6'],
     ['pong', 'Pong', 'Xeno plays itself', 'M4 6v8M16 6v8M10 9.5a.5.5 0 1 1 0 1 .5.5 0 0 1 0-1Z'],
   ];
-  const moodsBox = $('moods');
-  for (const [cmd, name, face] of MOODS) {
+  for (const [cmd, name] of MOODS) {
     const b = document.createElement('button');
     b.className = 'tile'; b.dataset.cmd = cmd;
-    b.innerHTML = '<span class="face mono">' + face + '</span><b>' + name + '</b>';
+    b.appendChild(faceCanvas(256, 128, 'faces', { mood: cmd }));
+    b.insertAdjacentHTML('beforeend', '<b>' + name + '</b>');
     b.onclick = () => { if (send(cmd, 'Xeno feels ' + name.toLowerCase())) { b.classList.remove('flash'); void b.offsetWidth; b.classList.add('flash'); } };
-    moodsBox.appendChild(b);
+    $('moods').appendChild(b);
   }
-  for (const [cmd, name, face] of MOODS.filter(([k]) => ['happy', 'love', 'wink', 'wow', 'cool', 'groove', 'sleepy', 'angry'].includes(k))) {
+  for (const [cmd, name] of MOODS.filter(([k]) => ['happy', 'love', 'wink', 'wow', 'cool', 'groove', 'sleepy', 'angry'].includes(k))) {
     const b = document.createElement('button');
     b.className = 'mm';
-    b.innerHTML = '<span class="mono">' + face + '</span>' + name;
+    b.appendChild(faceCanvas(104, 52, 'home', { mood: cmd }));
+    b.insertAdjacentHTML('beforeend', name);
     b.onclick = () => send(cmd, 'Xeno feels ' + name.toLowerCase());
     $('miniMoods').appendChild(b);
   }
-  const screensBox = $('screens');
   for (const [cmd, name, sub, d] of SCREENS) {
     const b = document.createElement('button');
-    b.className = 'tile'; b.dataset.cmd = cmd === 'auto' ? 'auto' : cmd;
+    b.className = 'tile'; b.dataset.cmd = cmd;
     b.innerHTML = ICON(d) + '<b>' + name + '</b><small>' + sub + '</small>';
     b.onclick = () => send(cmd, name + ' on Xeno');
-    screensBox.appendChild(b);
+    $('screens').appendChild(b);
   }
 
-  // ---------- Character: the face on the real Xeno, and the coat ----------
+  // ---------- Character: the eyes on the real Xeno, and the coat ----------
 
-  const FACE_LOOKS = [['xeno', 'Xeno', '▪ ▪', 'The classic'], ['dash', 'Dash', '◣ ◢', 'Quick and sporty'], ['mochi', 'Mochi', '◕ ◕', 'Soft and sweet'], ['luna', 'Luna', '☾ ★', 'Dreamy']];
-  const faceBox = $('faceLooks');
-  for (const [key, name, face, sub] of FACE_LOOKS) {
+  const FACE_LOOKS = [['xeno', 'Xeno', 'The classic'], ['dash', 'Dash', 'Quick and calm'], ['mochi', 'Mochi', 'Soft and sweet'], ['luna', 'Luna', 'A cat, a little proud']];
+  for (const [key, name, sub] of FACE_LOOKS) {
     const c = document.createElement('button');
     c.className = 'ccard'; c.dataset.key = key;
-    c.innerHTML = '<span class="oled mono">' + face + '</span><b>' + name + '</b><small>' + sub + '</small>';
+    const cv = faceCanvas(256, 128, 'character', { eyes: key });
+    cv.className = 'oled';
+    c.appendChild(cv);
+    c.insertAdjacentHTML('beforeend', '<b>' + name + '</b><small>' + sub + '</small>');
     c.onclick = () => { if (send('character ' + key, 'Xeno is now ' + name)) { real.look = key; showReal(); } };
-    faceBox.appendChild(c);
+    $('faceLooks').appendChild(c);
   }
-  const coatBox = $('coats'), coats = [];
+  const coats = [];
   for (const key of Object.keys(XenoDraw.LOOKS)) {
     const c = document.createElement('button');
     c.className = 'ccard'; c.dataset.key = key;
-    c.innerHTML = '<canvas width="200" height="200"></canvas><b>' + XenoDraw.LOOKS[key].name + '</b>';
+    c.innerHTML = '<canvas class="coat" width="220" height="220"></canvas><b>' + XenoDraw.LOOKS[key].name + '</b>';
     c.onclick = async () => {
       settings = await window.xeno.set({ look: key });
       if (linked) window.xeno.command('body ' + key);
       toast(XenoDraw.LOOKS[key].name + ' coat on');
       show();
     };
-    coatBox.appendChild(c);
+    $('coats').appendChild(c);
     coats.push({ key, c, cv: c.querySelector('canvas') });
   }
   function drawCoats() {
     for (const m of coats) {
-      const x = m.cv.getContext('2d');
-      x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, 200, 200);
-      x.translate(100, 182); x.scale(1.35, 1.35);
-      XenoDraw.bot(x, { look: m.key, t: 0, face: { mood: settings.look === m.key ? 'happy' : 'neutral', open: 1 } });
-      m.c.classList.toggle('on', settings.look === m.key);
+      const on = settings.look === m.key;
+      drawBotInto(m.cv, 110, 200, 1.45, m.key, { mood: on ? 'happy' : 'neutral', open: 1 });
+      m.c.classList.toggle('on', on);
     }
   }
 
@@ -275,7 +448,10 @@
   function drawAlarms() {
     const box = $('alarmList');
     box.innerHTML = '';
-    if (!alarms.length) box.innerHTML = '<div class="empty">No alarms yet. Add one and Xeno wakes you with a little song.</div>';
+    if (!alarms.length) {
+      box.innerHTML = '<div class="empty"><canvas width="168" height="168"></canvas>No alarms yet. Add one and Xeno wakes you with a little song.</div>';
+      drawBotInto(box.querySelector('canvas'), 84, 160, 1.0, settings.look, { mood: 'sleepy', open: 0 });
+    }
     alarms.forEach((a, i) => {
       const row = document.createElement('div');
       row.className = 'alarm' + (a.on ? '' : ' off');
@@ -283,7 +459,7 @@
         DAY.map((d, k) => '<button title="' + DAY_NAME[k] + '" class="' + (a.days[k] === '1' ? 'on' : '') + '">' + d + '</button>').join('') +
         '</div><label class="switch"><input type="checkbox"' + (a.on ? ' checked' : '') + '><i></i></label>' +
         '<button class="ico-btn" title="Delete"><svg viewBox="0 0 20 20"><path d="M5 6h10l-.8 10H5.8ZM3.5 6h13M8 6V4h4v2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></button>';
-      const [time, , sw, del] = [row.querySelector('input[type=time]'), 0, row.querySelector('.switch input'), row.querySelector('.ico-btn')];
+      const time = row.querySelector('input[type=time]'), sw = row.querySelector('.switch input'), del = row.querySelector('.ico-btn');
       time.onchange = () => { if (!time.value) return; a.time = time.value; a.on = true; if (send(alarmCmd(i), 'Alarm set for ' + a.time)) { saveAlarms(); drawAlarms(); } };
       row.querySelectorAll('.days button').forEach((b, k) => {
         b.onclick = () => {
@@ -298,7 +474,6 @@
       box.appendChild(row);
     });
     $('addAlarm').disabled = alarms.length >= 5;
-    $('addAlarm').style.opacity = alarms.length >= 5 ? 0.4 : 1;
   }
   $('addAlarm').onclick = () => {
     if (alarms.length >= 5) return toast('Xeno keeps up to five alarms');
@@ -320,21 +495,35 @@
     drawSleep();
   });
 
-  // ---------- Desktop pet ----------
+  // ---------- Screen bot ----------
 
-  const PET_DO = [['dance', 'Dance', '♪'], ['jump', 'Jump', '⤒'], ['wave', 'Wave', '👋'], ['love', 'Send love', '♥'], ['spin', 'Spin', '↻'], ['sleep', 'Nap', 'z'], ['drop', 'Drop in', '↓']];
-  const petBox = $('petDo');
+  const PET_DO = [['dance', 'Dance', '💃'], ['jump', 'Jump', '🦘'], ['wave', 'Wave', '👋'], ['love', 'Send love', '💗'], ['spin', 'Spin', '🌀'], ['sleep', 'Nap', '😴'], ['drop', 'Drop in', '🪂']];
   for (const [what, name, glyph] of PET_DO) {
     const b = document.createElement('button');
     b.className = 'tile';
-    b.innerHTML = '<span class="face">' + glyph + '</span><b>' + name + '</b>';
-    b.onclick = () => window.xeno.doThis(what);
-    petBox.appendChild(b);
+    b.innerHTML = '<span class="glyph">' + glyph + '</span><b>' + name + '</b>';
+    b.onclick = () => {
+      stageDo(what);
+      if (!settings.petOn) { window.xeno.set({ petOn: true }); }
+      window.xeno.doThis(what);
+    };
+    $('petDo').appendChild(b);
   }
   for (const input of document.querySelectorAll('input[data-key]')) {
     input.addEventListener('change', async () => { settings = await window.xeno.set({ [input.dataset.key]: input.checked }); show(); });
   }
-  $('size').addEventListener('input', () => window.xeno.set({ size: parseFloat($('size').value) }));
+  $('size').addEventListener('input', () => { settings.size = parseFloat($('size').value); window.xeno.set({ size: settings.size }); });
+
+  // In the browser: the screen bot can float in its own little always-on-top window (Chrome and Edge)
+  if (web) {
+    const canFloat = !!window.xeno.canFloat && window.xeno.canFloat();
+    $('floatBtn').hidden = !canFloat;
+    $('floatNote').textContent = canFloat
+      ? 'Floating keeps Xeno in a small window on top of your other apps while this tab stays open.'
+      : 'Floating over other windows needs Chrome or Edge on a computer. For Xeno over every app all the time, get the Mac or Windows app.';
+    $('floatBtn').onclick = () => window.xeno.floatPet();
+    window.xeno.onFloat && window.xeno.onFloat((on) => { $('floatText').textContent = on ? 'Back into this page' : 'Float over other windows'; });
+  }
 
   function show() {
     for (const input of document.querySelectorAll('input[data-key]')) input.checked = !!settings[input.dataset.key];
@@ -342,6 +531,8 @@
     $('xName').textContent = XenoDraw.LOOKS[settings.look] ? XenoDraw.LOOKS[settings.look].name : 'Xeno';
     drawCoats();
     drawSleep();
+    drawLogos();
+    if (!alarms.length) drawAlarms();
   }
 
   // ---------- The link ----------
@@ -357,37 +548,42 @@
     notfound: ['No Xeno found', 'Is Xeno switched on and nearby? Bluetooth must be on on this computer.', 'Try again', ''],
     refused: ['Xeno said no', "It wasn't tapped in time. Try again and tap Xeno's head when it asks.", 'Try again', ''],
     old: ['Xeno needs an update', 'Update Xeno to firmware 3.0 or newer from the Xenopeats phone app, then link again.', 'Try again', ''],
-    nobt: ['Open this page in Chrome or Edge', 'This browser can’t use Bluetooth. Chrome and Edge can, on Windows, Mac, Android and ChromeOS.', 'Try again', ''],
+    nobt: ['Linking needs Chrome or Edge', 'Safari and Firefox can’t use Bluetooth. Open this page in Chrome or Edge, or get the Mac or Windows app. Everything else here works in any browser.', 'Try again', ''],
   };
   const SHORT = { off: ['Not linked', 'Link your real Xeno'], linked: ['Xeno linked', 'All controls ready'], lost: ['Out of reach', 'Reconnecting…'],
     searching: ['Looking…', 'Keep Xeno close'], connecting: ['Connecting…', ''], hello: ['Connecting…', ''], tap: ['Tap Xeno', 'On its head, now'],
-    notfound: ['Not found', 'Try again'], refused: ['Not linked', 'Try again'], old: ['Update Xeno', 'Firmware 3.0 needed'], nobt: ['No Bluetooth', 'Use Chrome or Edge'] };
+    notfound: ['Not found', 'Try again'], refused: ['Not linked', 'Try again'], old: ['Update Xeno', 'Firmware 3.0 needed'], nobt: ['Can’t link here', 'Use Chrome or Edge'] };
   let linkNow = 'off';
-  function startLink() { if (['off', 'notfound', 'refused', 'old', 'nobt'].includes(linkNow)) window.xeno.linkXeno(); }
+  const IDLE = ['off', 'notfound', 'refused', 'old', 'nobt'];
+  function startLink() { if (IDLE.includes(linkNow)) window.xeno.linkXeno(); }
   function showLink(state) {
     linkNow = state;
     const [t, p, b, dot] = LINK[state] || LINK.off;
     $('linkTitle').textContent = t; $('linkText').textContent = p; $('linkBtn').textContent = b;
-    $('linkBtn').classList.toggle('ghost', ['linked', 'lost', 'searching', 'connecting', 'hello', 'tap'].includes(state));
+    $('linkBtn').classList.toggle('ghost', !IDLE.includes(state));
     $('linkSteps').hidden = state === 'linked';
-    $('connDot').className = 'dot ' + dot;
+    $('connDot').className = $('connDot2').className = 'dot ' + dot;
     const [st, ss] = SHORT[state] || SHORT.off;
-    $('connTitle').textContent = st; $('connSub').textContent = ss;
+    $('connTitle').textContent = $('connTitle2').textContent = st; $('connSub').textContent = ss;
     linked = state === 'linked';
     document.body.classList.toggle('linked', linked);
     $('homeLede').textContent = linked ? 'Your Xeno is linked. Everything here works on it.' : 'Link your real Xeno to control it from this computer.';
-    if (linked) showReal(); else { $('xState').textContent = state === 'lost' ? 'Out of reach' : 'Not linked yet'; $('xScene').textContent = 'Desktop'; }
+    if (linked) showReal(); else { $('xState').textContent = state === 'lost' ? 'Out of reach' : 'Not linked yet'; $('xScene').textContent = web ? 'Browser' : 'Desktop'; }
     if (state === 'tap') toast('Tap your Xeno on its head');
     if (state === 'linked') toast('Linked to your Xeno');
+    drawLogos();
   }
   $('linkBtn').onclick = () => {
-    if (['off', 'notfound', 'refused', 'old', 'nobt'].includes(linkNow)) window.xeno.linkXeno();
+    if (IDLE.includes(linkNow)) window.xeno.linkXeno();
     else window.xeno.unlinkXeno();
   };
   window.xeno.onLinkState((state) => showLink(state));
   showLink((await window.xeno.linkNow()).state);
 
-  window.xeno.onSettings((s) => { settings = s; show(); });
+  window.xeno.onSettings((s) => { settings = s; applyTheme(); show(); });
   show();
+  showSong();
   drawAlarms();
+  go('home');
+  requestAnimationFrame(frame);
 })();
