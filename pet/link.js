@@ -99,6 +99,15 @@
     retry = setTimeout(link, 4000);
   }
 
+  // Let go of Xeno without making it forget this computer: the website does this when the app takes over
+  function release() {
+    wanted = false;
+    clearTimeout(retry);
+    if (device && device.gatt.connected) device.gatt.disconnect();
+    toXeno = null;
+    setState('off');
+  }
+
   async function unlink() {
     wanted = false;
     clearTimeout(retry);
@@ -157,7 +166,7 @@
   }
 
   window.xenoLink = {
-    link, unlink, command,
+    link, unlink, release, command,
     on: (fn) => listeners.push(fn),
     get state() { return state; },
   };

@@ -535,6 +535,47 @@
     if (!alarms.length) drawAlarms();
   }
 
+  // ---------- From the browser to the whole screen: the xenoPet app takes Xeno over ----------
+  // A web page can only draw inside its own tab. The app answers xenopet:// links (main.js openUrl): the page lets go
+  // of the real Xeno (Xeno takes one computer at a time), opens xenopet://screen and the app links instead.
+  if (web) {
+    const desktopOs = !/Android|iPhone|iPad|iPod/i.test(navigator.userAgent) && !(navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform));
+    document.body.classList.toggle('desktop-os', desktopOs);
+    let handing = null;
+    const sheet = $('getApp');
+    function closeSheet() { sheet.classList.remove('show'); }
+    function handedOver() {
+      if (!handing) return;
+      clearTimeout(handing.timer);
+      handing = null;
+      closeSheet();
+      window.xeno.set({ petOn: false });             // one Xeno on screen: the app's
+      toast('Xeno is on your whole screen now', 4000);
+    }
+    function wholeScreen() {
+      const wasLinked = linked;
+      if (wasLinked) window.xeno.releaseXeno();
+      handing = { wasLinked, timer: null };
+      setTimeout(() => { location.href = 'xenopet://screen' + (wasLinked ? '?link=1' : ''); }, wasLinked ? 400 : 0);
+      // No answer means the app is not there, or the browser is still asking "Open xenoPet?"
+      handing.timer = setTimeout(() => {
+        if (!handing) return;
+        drawBotInto($('getAppBot'), 96, 180, 1.1, settings.look, { mood: 'wow', open: 1 });
+        sheet.classList.add('show');
+      }, 3500);
+    }
+    addEventListener('blur', () => { if (handing) setTimeout(handedOver, 300); });
+    document.addEventListener('visibilitychange', () => { if (document.hidden && handing) handedOver(); });
+    document.addEventListener('click', (e) => { if (e.target.closest('[data-whole]')) wholeScreen(); });
+    $('getAppTry').onclick = () => { closeSheet(); wholeScreen(); };
+    $('getAppStay').onclick = () => {
+      const relink = handing && handing.wasLinked;
+      handing = null; closeSheet();
+      if (relink) window.xeno.linkXeno();           // Xeno is still known to this page: it links again by itself
+    };
+    sheet.addEventListener('click', (e) => { if (e.target === sheet) $('getAppStay').click(); });
+  }
+
   // ---------- The link ----------
 
   const LINK = {

@@ -32,8 +32,7 @@
   body { font: 14px/1.45 -apple-system, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI", system-ui, Roboto, sans-serif; -webkit-font-smoothing: antialiased; user-select: none; -webkit-user-select: none; display: grid; grid-template-columns: 236px 1fr; transition: background .3s, color .3s; }
   button { font: inherit; color: inherit; -webkit-tap-highlight-color: transparent; }
   .mono { font-family: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace; }
-  .web-only { display: none !important; }
-  body.web .web-only { display: revert !important; }
+  body:not(.web) .web-only { display: none !important; }
   body.web .desk-only { display: none !important; }
 
   /* ---------- the rail ---------- */
@@ -251,6 +250,26 @@
   .foot { margin-top: 28px; color: var(--faint); font-size: 12.5px; }
   .foot a { color: var(--soft); }
 
+  /* the web page hands Xeno to the app: the whole-screen card and the sheet when the app is missing */
+  .whole { position: relative; overflow: hidden; display: flex; align-items: center; gap: 18px; margin-top: 20px; padding: 16px 18px; border-radius: 22px;
+    background: linear-gradient(120deg, color-mix(in srgb, var(--accent) 22%, var(--surface)), var(--surface) 70%); border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent); }
+  .whole .mini { display: block; position: relative; width: 74px; height: 50px; flex: none; border-radius: 10px; border: 2px solid var(--line-2); background: var(--page); overflow: hidden; }
+  .whole .mini i { position: absolute; bottom: 3px; width: 12px; height: 13px; border-radius: 6px 6px 4px 4px; background: #f5f7fb; box-shadow: inset 0 -3px 0 #c9d1de; animation: roam 4s ease-in-out infinite alternate; }
+  .whole .mini i::after { content: ""; position: absolute; left: 2px; top: 3px; width: 8px; height: 5px; border-radius: 2px; background: #0a0d10; }
+  @keyframes roam { 0% { left: 4px; } 45% { left: 30px; bottom: 3px; } 55% { bottom: 14px; } 65% { bottom: 3px; } 100% { left: 54px; } }
+  .whole .t { display: block; flex: 1; min-width: 0; }
+  .whole .t b { display: block; font-size: 15.5px; }
+  .whole .t small { color: var(--soft); font-size: 13px; }
+  body:not(.desktop-os) .whole, body:not(.desktop-os) .whole-btn { display: none !important; }
+  .sheet { position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; background: rgba(5,7,9,.55); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); opacity: 0; pointer-events: none; transition: opacity .25s; }
+  .sheet.show { opacity: 1; pointer-events: auto; }
+  .sheet .box { width: min(420px, calc(100% - 32px)); padding: 26px 24px 20px; border-radius: 26px; background: var(--surface); border: 1px solid var(--line-2); box-shadow: 0 30px 80px -20px rgba(0,0,0,.7); text-align: center; transform: translateY(16px) scale(.97); transition: transform .45s cubic-bezier(.3,1.5,.5,1); }
+  .sheet.show .box { transform: none; }
+  .sheet canvas { width: 96px; height: 96px; }
+  .sheet h3 { margin: 6px 0 6px; font-size: 20px; letter-spacing: -.02em; }
+  .sheet p { margin: 0 0 18px; color: var(--soft); }
+  .sheet .acts { display: grid; gap: 8px; }
+
   /* the screen bot on a web page lives in this layer */
   #petLayer { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; z-index: 15; pointer-events: none; background: transparent; color-scheme: normal; }
 
@@ -306,6 +325,7 @@
   <section class="page on" id="page-home">
     <h1 id="hello">Hi there</h1>
     <p class="lede" id="homeLede">Your Xeno, on your desk and on your screen.</p>
+    <div class="whole web-only"><span class="mini"><i></i></span><span class="t"><b>Put Xeno on your whole screen</b><small>It walks over every app, not just this page, and stays in sync with your real Xeno.</small></span><button class="btn whole-btn" data-whole>Whole screen</button></div>
     <div class="hero">
       <div class="card device">
         <div class="screen" id="screen">
@@ -404,7 +424,8 @@
     <h1>Screen bot</h1>
     <p class="lede"><span class="desk-only">A little Xeno that lives along the bottom of your screen, over every app.</span><span class="web-only">A little Xeno that walks along the bottom of this page. Pop it out and it floats over your other windows too.</span></p>
     <div class="botstage card" style="margin-top:22px"><canvas id="stage"></canvas>
-      <button class="btn float web-only" id="floatBtn"><svg viewBox="0 0 20 20"><rect x="2.5" y="4" width="15" height="12" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="10" y="10" width="6" height="4.5" rx="1" fill="currentColor"/></svg><span id="floatText">Float over other windows</span></button>
+      <button class="btn web-only whole-btn" data-whole style="position:absolute;left:14px;top:14px">Put Xeno on my whole screen</button>
+      <button class="btn ghost float web-only" id="floatBtn"><svg viewBox="0 0 20 20"><rect x="2.5" y="4" width="15" height="12" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="10" y="10" width="6" height="4.5" rx="1" fill="currentColor"/></svg><span id="floatText">Float over other windows</span></button>
     </div>
     <p class="note web-only" id="floatNote"></p>
     <h2>Make it</h2>
@@ -453,7 +474,17 @@
 </main>
 
 <div class="toast" id="toast"></div>
-<script src="web.js?v=1.2.0"></script><script src="draw.js?v=1.2.0"></script><script src="link.js?v=1.2.0"></script>
-<script src="home.js?v=1.2.0"></script>
+<div class="sheet web-only" id="getApp" role="dialog" aria-labelledby="getAppTitle"><div class="box">
+  <canvas id="getAppBot" width="192" height="192"></canvas>
+  <h3 id="getAppTitle">Did xenoPet open?</h3>
+  <p>Xeno can only walk over your whole screen from the xenoPet app. If nothing opened, get it for your Mac or Windows PC: it's free, and Xeno moves in as soon as it starts.</p>
+  <div class="acts">
+    <a class="btn" href="https://www.xenopeats.com/#apps" target="_blank" rel="noopener">Get xenoPet for Mac or Windows</a>
+    <button class="btn ghost" id="getAppTry">I have it: try again</button>
+    <button class="btn ghost" id="getAppStay">Keep Xeno in the browser</button>
+  </div>
+</div></div>
+<script src="web.js?v=1.2.1"></script><script src="draw.js?v=1.2.1"></script><script src="link.js?v=1.2.1"></script>
+<script src="home.js?v=1.2.1"></script>
 </body>
 </html>

@@ -26,7 +26,7 @@
       return settings;
     },
     onSettings: (f) => hub.settings.push(f),
-    version: async () => '1.2.0 (browser)',
+    version: async () => '1.2.1 (browser)',
     doThis: (what, text) => tellPets('do', what, text, true),
 
     linkXeno: () => {
@@ -34,6 +34,7 @@
       window.xenoLink.link();                          // straight from the click, as the browser needs
     },
     unlinkXeno: () => window.xenoLink.unlink(),
+    releaseXeno: () => window.xenoLink.release(),
     linkState: (s, detail) => { state = s; hub.state.forEach((f) => safe(f, s, detail)); },
     linkDevice: () => {},
     deskId: async () => {
@@ -105,7 +106,7 @@
 
   function makeFrame(doc) {
     const f = doc.createElement('iframe');
-    f.src = new URL('pet.html?v=1.2.0', location.href).href;
+    f.src = new URL('pet.html?v=1.2.1', location.href).href;
     f.title = 'Xeno';
     f.setAttribute('allowtransparency', 'true');
     return f;
