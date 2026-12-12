@@ -51,6 +51,48 @@
 
   let model = MODELS[0], qty = 1;
 
+  /* ---------- stock, from the "Stock" tab of the sheet ---------- */
+  // name -> how many are left; null or missing means not counted (always orderable)
+  let stock = {};
+  const left = (m) => (typeof stock[m.name] === "number" ? stock[m.name] : Infinity);
+  const firstFree = () => MODELS.find((m) => left(m) > 0);
+
+  async function loadStock() {
+    if (!SHOP.api) return;
+    try {
+      const j = await (await fetch(`${SHOP.api}?stock=1`)).json();
+      if (j && j.ok) { stock = j.stock || {}; applyStock(); }
+    } catch (_) {} // if the sheet can't be reached, everything stays orderable
+  }
+
+  function applyStock() {
+    for (const m of MODELS) {
+      const n = left(m), out = n < 1;
+      const card = document.querySelector(`.product[data-model="${m.key}"]`);
+      if (card) {
+        card.classList.toggle("is-sold", out);
+        const btn = card.querySelector("[data-order]");
+        btn.disabled = out;
+        btn.textContent = out ? "Sold out" : `Order ${m.name}`;
+        let tag = card.querySelector(".product__sold");
+        if (!tag) { tag = document.createElement("span"); tag.className = "product__sold mono"; card.prepend(tag); }
+        tag.textContent = out ? "Sold out" : n <= 3 ? `Only ${n} left` : "";
+        tag.hidden = !tag.textContent;
+        tag.classList.toggle("is-low", !out);
+      }
+      const opt = pick.querySelector(`input[value="${m.key}"]`);
+      if (opt) {
+        opt.disabled = out;
+        const label = opt.closest(".model");
+        label.classList.toggle("is-sold", out);
+        label.querySelector(".model__price").textContent = out ? "Sold out" : n <= 3 ? `${tk(m.price)} · ${n} left` : tk(m.price);
+      }
+    }
+    if (left(model) < 1 && firstFree()) { model = firstFree(); form.elements.model.value = model.key; }
+    qty = Math.max(1, Math.min(qty, left(model)));
+    if (sheet.open) update();
+  }
+
   /* ---------- order sheet ---------- */
 
   const pick = $("modelPick");
@@ -61,12 +103,16 @@
       <span class="model__name">${m.name}</span>
       <span class="model__price mono">${tk(m.price)}</span>
     </label>`).join("");
-  pick.addEventListener("change", (e) => { model = MODELS.find((m) => m.key === e.target.value); update(); });
+  pick.addEventListener("change", (e) => {
+    model = MODELS.find((m) => m.key === e.target.value);
+    qty = Math.max(1, Math.min(qty, left(model)));
+    update();
+  });
 
   form.addEventListener("click", (e) => {
     const b = e.target.closest("[data-qty]");
     if (!b) return;
-    qty = Math.min(10, Math.max(1, qty + +b.dataset.qty));
+    qty = Math.min(10, left(model), Math.max(1, qty + +b.dataset.qty));
     update();
   });
 
@@ -80,14 +126,17 @@
     $("sumTotal").textContent = tk(total);
     $("sumSub").textContent = paid
       ? `${tk(SHOP.advance)} now by ${wayName[w]} · ${tk(total - SHOP.advance)} when it arrives · free delivery`
-      : "No payment now. Free delivery, confirmed on WhatsApp.";
+      : "No payment now. Free delivery in 3–5 days, confirmed on WhatsApp.";
     $("payBox").hidden = !paid;
     if (paid) {
       form.querySelector("[data-way-name]").textContent = wayName[w];
       $("payNum").firstElementChild.textContent = SHOP[w];
     }
-    $("orderSubmit").textContent = paid ? "Confirm order" : "Continue on WhatsApp";
-    $("orderError").textContent = "";
+    const none = left(model) < 1;
+    $("orderSubmit").textContent = none ? "Sold out" : paid ? "Confirm order" : "Continue on WhatsApp";
+    $("orderSubmit").disabled = none;
+    $("orderError").textContent = none ? "Every coat is sold out right now. Message us on WhatsApp and we will tell you when the next ones are ready." : "";
+    form.querySelector('[data-qty="1"]').disabled = qty >= Math.min(10, left(model));
   }
   form.addEventListener("change", (e) => { if (e.target.name === "way") update(); });
 
@@ -103,11 +152,13 @@
   function lock(on) { document.documentElement.classList.toggle("is-locked", on); }
   function openOrder(key) {
     model = MODELS.find((m) => m.key === key) || model;
+    if (left(model) < 1) model = firstFree() || model;
     form.elements.model.value = model.key;
     form.hidden = false; done.hidden = true;
     update();
     if (track.open) track.close();
     sheet.showModal(); lock(true);
+    loadStock(); // fresh numbers every time the sheet opens
   }
   for (const d of [sheet, track]) {
     d.addEventListener("close", () => lock(sheet.open || track.open));
@@ -167,17 +218,26 @@
   }
 
   // Save to the sheet. Resolves true once the sheet says it has the order.
+  // Save to the sheet. Resolves to the sheet's answer ({ ok, error, stock }), or null.
   async function save(o) {
-    if (!SHOP.api) return false;
+    if (!SHOP.api) return null;
     const body = new URLSearchParams(o);
     try {
       const r = await fetch(SHOP.api, { method: "POST", body, keepalive: true });
-      return !!(await r.json()).ok;
+      return await r.json();
     } catch (_) {
       // some browsers refuse to read the answer; send once more without reading it
       try { await fetch(SHOP.api, { method: "POST", body, mode: "no-cors", keepalive: true }); } catch (_) {}
-      return false;
+      return null;
     }
+  }
+  function soldOut(res) {
+    if (!res || res.error !== "sold out") return false;
+    stock = res.stock || stock; applyStock();
+    const n = left(model);
+    fail(n > 0 ? `Sorry, only ${n} ${model.name} left. Change the quantity and try again.`
+      : `Sorry, ${model.name} just sold out. Please pick another coat.`);
+    return true;
   }
 
   form.addEventListener("submit", async (e) => {
@@ -195,9 +255,10 @@
     }
 
     btn.disabled = true; btn.textContent = "Sending…";
-    const saved = await save(o);
+    const res = await save(o);
     btn.disabled = false; update();
-    showDone(o, saved);
+    if (soldOut(res)) return;
+    showDone(o, !!(res && res.ok));
   });
 
   function showDone(o, saved) {
@@ -215,6 +276,8 @@
       $("doneWa").textContent = "Send order on WhatsApp";
     }
   }
+
+  loadStock();
 
   /* ---------- tracking ---------- */
 
