@@ -976,3 +976,32 @@
   }
   requestAnimationFrame(loop);
 })();
+
+// downloads: put the visitor's own device first and mark it
+(() => {
+  const grid = document.querySelector(".apps__grid");
+  if (!grid) return;
+  const ua = navigator.userAgent, plat = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || "";
+  const touch = navigator.maxTouchPoints > 1;
+  const os = /Android/i.test(ua) ? "android"
+    : /iPhone|iPad|iPod/i.test(ua) || (/Mac/i.test(plat) && touch) ? "ios"
+    : /Win/i.test(plat) ? "windows"
+    : /Mac/i.test(plat) ? "mac" : "";
+  const card = os && grid.querySelector(`[data-os="${os}"]`);
+  if (card) { card.classList.add("is-yours"); grid.prepend(card); }
+  if (os === "mac") {
+    // Chrome and Firefox name the graphics chip; Intel Macs say Intel. Safari hides it, so Apple chip stays the pick.
+    let gpu = "";
+    try {
+      const gl = document.createElement("canvas").getContext("webgl");
+      const ext = gl && gl.getExtension("WEBGL_debug_renderer_info");
+      gpu = ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : "";
+    } catch (_) {}
+    if (/Intel/i.test(gpu)) {
+      const arm = card.querySelector('[data-arch="arm"]'), intel = card.querySelector('[data-arch="intel"]');
+      arm.classList.replace("btn--primary", "btn--ghost");
+      intel.classList.replace("btn--ghost", "btn--primary");
+      intel.parentNode.prepend(intel);
+    }
+  }
+})();

@@ -792,3 +792,33 @@ html.is-locked { overflow: hidden; }
 .model.is-sold img { filter: grayscale(1); }
 .qty button:disabled { opacity: 0.35; cursor: not-allowed; }
 @media (max-width: 520px) { .product__sold { top: 10px; right: 10px; font-size: 10px; padding: 5px 8px; } }
+
+/* ---------- downloads ---------- */
+.apps { position: relative; margin-top: clamp(64px, 9vw, 120px); scroll-margin-top: 90px; }
+.apps__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 24px; }
+.apps__title { font-size: clamp(28px, 3.4vw, 40px); letter-spacing: -0.02em; }
+.apps__grid { margin-top: 28px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.app {
+  position: relative; display: flex; flex-direction: column; padding: 28px;
+  border-radius: var(--radius); border: 1px solid var(--line);
+  background: linear-gradient(180deg, var(--surface-2), var(--surface));
+  transition: border-color 0.3s, transform 0.3s var(--ease);
+}
+.app:hover { border-color: var(--line-2); transform: translateY(-3px); }
+.app.is-yours { border-color: rgba(207, 26, 77, 0.6); box-shadow: 0 30px 70px -40px rgba(207, 26, 77, 0.7); }
+.app__yours { display: none; position: absolute; top: 22px; right: 22px; font-size: 11px; color: #ff8aa3; padding: 6px 10px; border-radius: 999px; background: rgba(207, 26, 77, 0.14); }
+.app.is-yours .app__yours { display: block; }
+.app__icon { width: 52px; height: 52px; display: grid; place-items: center; border-radius: 14px; background: rgba(237, 241, 243, 0.06); border: 1px solid var(--line); color: var(--ink); }
+.app__icon svg { width: 26px; height: 26px; }
+.app h3 { margin-top: 20px; font-size: 22px; font-weight: 600; }
+.app__what { margin-top: 8px; color: var(--ink-2); font-size: 15.5px; line-height: 1.5; }
+.app__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 16px; font-size: 12.5px; color: var(--ink-3); }
+.app__meta i { width: 3px; height: 3px; border-radius: 50%; background: var(--ink-3); display: inline-block; }
+.app__btn { margin-top: auto; justify-content: center; }
+.app > .app__btn, .app__pair { margin-top: 22px; }
+.app__pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: auto; padding-top: 22px; }
+.app__pair .app__btn { margin-top: 0; padding-inline: 12px; }
+.app__help { margin-top: 14px; font-size: 13.5px; line-height: 1.5; color: var(--ink-3); }
+.app__help b { color: var(--ink-2); font-weight: 600; }
+.apps__note { margin-top: 22px; font-size: 14px; }
+@media (max-width: 960px) { .apps__grid { grid-template-columns: 1fr; } .app__btn { margin-top: 22px; } .app__pair { margin-top: 0; } }
