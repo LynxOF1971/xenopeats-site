@@ -926,3 +926,5 @@ html.is-locked { overflow: hidden; }
 .guide__steps b { color: var(--ink); font-weight: 600; }
 .guide__why { margin-top: 18px; font-size: 14px; color: var(--ink-3); }
 .guide__foot { display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end; margin-top: 20px; }
+.app__pair--stack { grid-template-columns: 1fr; }
+.guide__why a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }

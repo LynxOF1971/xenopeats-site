@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="preload" as="image" href="img/xeno_dark.webp">
-<link rel="stylesheet" href="css/site.css?v=20261213c">
+<link rel="stylesheet" href="css/site.css?v=20261213d">
 </head>
 <body>
 
@@ -474,8 +474,11 @@
           <h3>xenoPet for Windows</h3>
           <p class="app__what">Control your Xeno from your PC: faces, character, alarms, Find my Xeno and its live screen. Plus a little Xeno on your desktop.</p>
           <p class="app__meta mono">App 1.1.0 <i></i> 122 MB <i></i> Windows 10 / 11</p>
-          <a class="btn btn--primary app__btn" href="https://github.com/LynxOF1971/xeno/releases/download/desktop-v1.1.0/xenoPet-Setup-1.1.0.exe" data-guide="windows">Download for Windows <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v10m0 0-4-4m4 4 4-4M4 17h12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-          <p class="app__help">Opens in a few clicks. <button type="button" class="app__how" data-guide-open="windows">How to open it the first time</button></p>
+          <div class="app__pair app__pair--stack">
+            <a class="btn btn--primary app__btn" href="pet/" target="_blank" rel="noopener">Open in Edge · no install</a>
+            <a class="btn btn--ghost app__btn" href="https://github.com/LynxOF1971/xeno/releases/download/desktop-v1.1.0/xenoPet-Setup-1.1.0.exe" data-guide="windows">Download installer <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v10m0 0-4-4m4 4 4-4M4 17h12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+          </div>
+          <p class="app__help"><b>Open in Edge</b> works on every Windows PC, even with Smart App Control, and links to Xeno over Bluetooth. The installer adds the little Xeno that walks on your desktop. <button type="button" class="app__how" data-guide-open="windows">Installer help</button></p>
         </article>
         <article class="app" data-os="mac" data-reveal>
           <span class="app__yours mono">For this device</span>
@@ -487,7 +490,7 @@
             <a class="btn btn--primary app__btn" data-arch="arm" href="https://github.com/LynxOF1971/xeno/releases/download/desktop-v1.1.0/xenoPet-1.1.0-mac-arm64.dmg" data-guide="mac">Apple chip <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v10m0 0-4-4m4 4 4-4M4 17h12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
             <a class="btn btn--ghost app__btn" data-arch="intel" href="https://github.com/LynxOF1971/xeno/releases/download/desktop-v1.1.0/xenoPet-1.1.0-mac-x64.dmg" data-guide="mac">Intel <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v10m0 0-4-4m4 4 4-4M4 17h12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
           </div>
-          <p class="app__help">Not sure? Apple menu › About This Mac: “M1” or newer is Apple chip. <button type="button" class="app__how" data-guide-open="mac">How to open it the first time</button></p>
+          <p class="app__help">Not sure? Apple menu › About This Mac: “M1” or newer is Apple chip. <button type="button" class="app__how" data-guide-open="mac">How to open it the first time</button> Or <a class="app__how" href="pet/" target="_blank" rel="noopener">use it in Chrome</a>, nothing to install.</p>
         </article>
       </div>
       <p class="apps__note muted" data-reveal>No iPhone app yet. xenoPet is new and not yet registered with Apple and Microsoft, so your computer asks once before opening it. After that it opens like any other app.</p>
@@ -559,7 +562,7 @@
         <li>Click <b>Run anyway</b>. xenoPet installs and opens by itself.</li>
         <li>That’s it: from now on it starts from the Start menu like any app.</li>
       </ol>
-      <p class="guide__why" data-for="windows">If it says <b>Smart App Control blocked an app</b>, Windows on that PC only allows apps from the Microsoft Store, so xenoPet can’t open there yet. Message us on WhatsApp and we’ll help.</p>
+      <p class="guide__why" data-for="windows">If it says <b>Smart App Control blocked an app</b>, that PC only allows apps from the Microsoft Store. Use <a href="pet/" target="_blank" rel="noopener"><b>xenoPet in Edge</b></a> instead: it does everything and needs no install.</p>
       <p class="guide__why">Why? xenoPet is new and not yet registered with Apple and Microsoft, so your computer asks once. It’s made by Xenopeats and safe to open.</p>
       <div class="guide__foot">
         <a class="btn btn--ghost" href="https://wa.me/8801580849902?text=Hi%20Xenopeats!%20I%20need%20help%20opening%20xenoPet." target="_blank" rel="noopener">Need help? WhatsApp us</a>
@@ -684,7 +687,7 @@
   </form>
 </dialog>
 
-<script src="js/site.js?v=20261213c"></script>
-<script src="js/order.js?v=20261213c"></script>
+<script src="js/site.js?v=20261213d"></script>
+<script src="js/order.js?v=20261213d"></script>
 </body>
 </html>

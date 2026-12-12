@@ -1,0 +1,3 @@
+{ "name": "xenoPet", "short_name": "xenoPet", "start_url": "./", "display": "standalone",
+  "background_color": "#0c1013", "theme_color": "#0c1013",
+  "icons": [{ "src": "icon.png", "sizes": "1024x1024", "type": "image/png" }] }
