@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="preload" as="image" href="img/xeno_dark.webp">
-<link rel="stylesheet" href="css/site.css?v=20261211c">
+<link rel="stylesheet" href="css/site.css?v=20261212a">
 </head>
 <body>
 
@@ -32,6 +32,7 @@
       <a href="#everyday">Everyday</a>
       <a href="#track" data-track>Track order</a>
     </nav>
+    <button class="btn btn--small btn--ghost nav__track" type="button" data-track>Track</button>
     <button class="btn btn--small btn--primary" type="button" data-order>Order now</button>
   </div>
 </header>
@@ -223,7 +224,7 @@
           <p class="kicker" data-reveal>05 · Order</p>
           <h2 data-reveal>Bring one home.<br><span class="muted">Pick your coat.</span></h2>
         </div>
-        <p class="section__lede" data-reveal>Every Xeno has the same screen, moods, characters and app. Order in under a minute: chat with us on WhatsApp, or hold yours now with a ৳500 bKash or Nagad advance.</p>
+        <p class="section__lede" data-reveal>Every Xeno has the same screen, moods, characters and app. Order in under a minute: chat with us on WhatsApp, or hold yours now with a ৳500 bKash or Nagad advance. Delivery is free.</p>
       </header>
 
       <div class="products">
@@ -294,6 +295,20 @@
         <li data-reveal><span class="perks__icon"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m4.5 10.5 3.5 3.5 7.5-8" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><b>৳500 holds your Xeno</b><p>Send it by bKash or Nagad. The rest is paid when it arrives.</p></div></li>
         <li data-reveal><span class="perks__icon"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m4.5 10.5 3.5 3.5 7.5-8" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><b>App included</b><p>Free Xenopeats app for Android, with every firmware update.</p></div></li>
       </ul>
+
+      <section class="policy" aria-labelledby="policyHead" data-reveal>
+        <h3 id="policyHead">Delivery and refunds</h3>
+        <dl class="policy__list">
+          <div>
+            <dt>Free delivery</dt>
+            <dd>We deliver your Xeno free of charge.</dd>
+          </div>
+          <div>
+            <dt>If you don't receive it</dt>
+            <dd>If you place an order and then don't receive the parcel, we take the delivery charge out of your ৳500 advance and refund the rest to you.</dd>
+          </div>
+        </dl>
+      </section>
 
       <div class="trackbar" data-reveal>
         <div>
@@ -476,6 +491,7 @@
             <li>Send <b>৳500</b> to <button class="pay__num mono" type="button" id="payNum" title="Copy number"><span>01XXXXXXXXX</span><em>Copy</em></button></li>
             <li>Enter the number you sent from and the transaction ID below.</li>
           </ol>
+          <p class="pay__note">Delivery is free. If you don't receive the parcel, we keep only the delivery charge from this ৳500 and refund the rest.</p>
           <div class="inputs">
             <label class="input"><span>Sent from</span><input name="sender" type="tel" inputmode="tel" placeholder="01XXXXXXXXX"></label>
             <label class="input"><span>Transaction ID</span><input name="trxid" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="e.g. 9BG4K7L2QX" class="mono-input"></label>
@@ -487,7 +503,7 @@
     <footer class="sheet__foot">
       <div class="sum">
         <p class="sum__line"><span id="sumItem">Xeno × 1</span><b id="sumTotal">৳3,500</b></p>
-        <p class="sum__sub" id="sumSub">We confirm price and delivery on WhatsApp.</p>
+        <p class="sum__sub" id="sumSub">No payment now. Free delivery, confirmed on WhatsApp.</p>
       </div>
       <p class="sheet__error" id="orderError" role="alert"></p>
       <button class="btn btn--primary btn--large sheet__submit" type="submit" id="orderSubmit">Continue on WhatsApp</button>
@@ -540,7 +556,7 @@
   </form>
 </dialog>
 
-<script src="js/site.js?v=20261211c"></script>
-<script src="js/order.js?v=20261211c"></script>
+<script src="js/site.js?v=20261212a"></script>
+<script src="js/order.js?v=20261212a"></script>
 </body>
 </html>

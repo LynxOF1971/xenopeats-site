@@ -79,8 +79,8 @@
     $("sumItem").textContent = `${model.name} × ${qty}`;
     $("sumTotal").textContent = tk(total);
     $("sumSub").textContent = paid
-      ? `${tk(SHOP.advance)} now by ${wayName[w]} · ${tk(total - SHOP.advance)} when it arrives`
-      : "No payment now. We confirm the order and delivery on WhatsApp.";
+      ? `${tk(SHOP.advance)} now by ${wayName[w]} · ${tk(total - SHOP.advance)} when it arrives · free delivery`
+      : "No payment now. Free delivery, confirmed on WhatsApp.";
     $("payBox").hidden = !paid;
     if (paid) {
       form.querySelector("[data-way-name]").textContent = wayName[w];

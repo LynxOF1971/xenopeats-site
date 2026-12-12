@@ -12,7 +12,7 @@
   --line-2: rgba(237, 241, 243, 0.14);
   --ink: #edf1f3;
   --ink-2: #a3adb3;
-  --ink-3: #6c787f;
+  --ink-3: #85919a;
   --crimson: #b5103f;
   --crimson-hi: #cf1a4d;
   --ice: #5aa9ff;
@@ -105,9 +105,12 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 }
 .nav__links a:hover { color: var(--ink); }
 .nav__links a:hover::after { transform: scaleX(1); }
+.nav__track { display: none; }
 @media (max-width: 860px) {
   .nav__links { display: none; }
-  .nav__inner > .btn { margin-left: auto; }
+  .nav__inner { gap: 8px; }
+  .nav__track { display: inline-flex; margin-left: auto; }
+  .nav__inner > .btn--small { white-space: nowrap; padding: 0 14px; }
 }
 
 /* ---------- hero ---------- */
@@ -203,6 +206,19 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   .hero__grid { grid-template-columns: 1fr; }
   .stage--hero { order: -1; margin: -12px auto 0; width: min(100%, 520px); }
   .scroll-cue { display: none; }
+}
+/* phones: price and order button on the first screen */
+@media (max-width: 600px) {
+  .hero { padding-top: 76px; }
+  .stage--hero { width: min(74%, 330px); margin-top: -8px; }
+  .stage__hint { display: none; }
+  .hero__copy { display: flex; flex-direction: column; align-items: flex-start; }
+  .wordmark { max-width: 250px; margin-bottom: 18px; }
+  .hero__title { margin-top: 16px; font-size: 31px; }
+  .hero__actions { order: 1; margin-top: 20px; width: 100%; }
+  .hero__actions .btn--primary { flex: 1 1 100%; justify-content: center; }
+  .hero__lede { order: 2; margin-top: 26px; }
+  .hero__facts { order: 3; margin-top: 32px; }
 }
 
 /* ---------- ticker ---------- */
@@ -450,7 +466,7 @@ h3 { font-size: 21px; font-weight: 600; letter-spacing: -0.01em; }
 .footer__inner { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
 .footer .brand { color: var(--ink); font-size: 16px; }
 .footer .brand img { width: 28px; }
-.footer__link { margin-left: auto; color: var(--ink-2); transition: color 0.2s; }
+.footer__link { margin-left: auto; padding: 12px 0; color: var(--ink-2); transition: color 0.2s; }
 .footer__link:hover { color: var(--ink); }
 
 /* ---------- friends ---------- */
@@ -756,3 +772,12 @@ html.is-locked { overflow: hidden; }
 .steps li.is-now .steps__name { font-weight: 600; }
 @media (max-width: 600px) { .sheet--track { width: 100%; } .track__inputs { grid-template-columns: 1fr; } }
 @media (max-width: 600px) { .ways { grid-template-columns: 1fr; } }
+
+/* ---------- delivery and refunds ---------- */
+.policy { margin-top: 16px; padding: 22px 24px; border-radius: var(--radius); border: 1px solid var(--line-2); background: rgba(72, 213, 151, 0.04); }
+.policy h3 { font-size: 17px; font-weight: 600; }
+.policy__list { margin-top: 14px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 16px 32px; }
+.policy__list dt { font-weight: 600; color: #48d597; }
+.policy__list dd { margin: 4px 0 0; color: var(--ink-2); font-size: 15px; line-height: 1.5; }
+@media (max-width: 640px) { .policy { padding: 18px; } .policy__list { grid-template-columns: 1fr; } }
+.pay__note { margin-top: 14px; font-size: 13.5px; line-height: 1.5; color: var(--ink-2); padding: 10px 12px; border-radius: 10px; background: rgba(237, 241, 243, 0.04); border: 1px solid var(--line); }
