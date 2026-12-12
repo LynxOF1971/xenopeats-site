@@ -105,7 +105,7 @@
 
   function makeFrame(doc) {
     const f = doc.createElement('iframe');
-    f.src = new URL('pet.html', location.href).href;
+    f.src = new URL('pet.html?v=1.2.0', location.href).href;
     f.title = 'Xeno';
     f.setAttribute('allowtransparency', 'true');
     return f;
