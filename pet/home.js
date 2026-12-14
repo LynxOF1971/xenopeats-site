@@ -455,7 +455,7 @@
     alarms.forEach((a, i) => {
       const row = document.createElement('div');
       row.className = 'alarm' + (a.on ? '' : ' off');
-      row.innerHTML = '<input type="time" value="' + a.time + '"><div class="days">' +
+      row.innerHTML = '<input type="time" value="' + (/^\d\d:\d\d$/.test(a.time) ? a.time : '07:00') + '"><div class="days">' +
         DAY.map((d, k) => '<button title="' + DAY_NAME[k] + '" class="' + (a.days[k] === '1' ? 'on' : '') + '">' + d + '</button>').join('') +
         '</div><label class="switch"><input type="checkbox"' + (a.on ? ' checked' : '') + '><i></i></label>' +
         '<button class="ico-btn" title="Delete"><svg viewBox="0 0 20 20"><path d="M5 6h10l-.8 10H5.8ZM3.5 6h13M8 6V4h4v2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></button>';

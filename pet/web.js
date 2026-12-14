@@ -3,6 +3,8 @@
    page. In Chrome and Edge the screen bot can also float in a small always-on-top window (Document
    Picture-in-Picture). Nothing to install. Settings stay in this browser. */
 (function () {
+  // no debug messages for visitors; they still show when the page runs from this computer
+  if (!/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) console.log = console.debug = () => {};
   const KEY = 'xenopet';
   const DEFAULTS = { look: 'xeno', size: 1, alarms: [], xenoSleep: null, theme: 'system', petOn: true, walk: true, chatty: true, sleepIdle: true };
   let settings = { ...DEFAULTS };

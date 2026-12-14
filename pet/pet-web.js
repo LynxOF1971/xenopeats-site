@@ -1,6 +1,7 @@
 /* The screen bot (src/pet.js) in the browser: it runs in a frame over the page, or in the floating window, and
    reaches the page's link and settings through window.parent.xenoHost (web/web.js) instead of the app. */
 (function () {
+  if (!/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) console.log = console.debug = () => {};
   const host = window.parent.xenoHost;
   const me = window;
   window.xenoLink = host.link(me);

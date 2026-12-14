@@ -217,7 +217,6 @@
     return `https://wa.me/${SHOP.whatsapp}?text=${encodeURIComponent(lines.join("\n"))}`;
   }
 
-  // Save to the sheet. Resolves true once the sheet says it has the order.
   // Save to the sheet. Resolves to the sheet's answer ({ ok, error, stock }), or null.
   async function save(o) {
     if (!SHOP.api) return null;
@@ -313,7 +312,7 @@
     } catch (_) { res = null; }
     btn.disabled = false; btn.textContent = "Track";
     if (!res) return fail("Could not reach the order list. Check your internet and try again.", null, err);
-    if (!res.ok) return fail("No order with that code and phone number.", null, err);
+    if (!res.ok) return fail(res.error === "slow down" ? "Too many tries. Please wait a little, or ask us on WhatsApp." : "No order with that code and phone number.", null, err);
     showStatus(res);
   });
 
