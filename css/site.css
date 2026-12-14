@@ -18,6 +18,7 @@
   --ice: #5aa9ff;
 
   --sans: "Source Sans 3", "Source Sans Pro", Roboto, system-ui, sans-serif;
+  --inset: 24px; /* every card puts its text this far from its edge, so all cards share one text line */
   --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
   --wrap: 1240px;
@@ -390,7 +391,7 @@ h3 { font-size: 21px; font-weight: 600; letter-spacing: -0.01em; }
 }
 .card:hover { transform: translateY(-6px); border-color: var(--line-2); box-shadow: 0 30px 60px -30px rgba(2, 9, 12, 0.9); }
 .card__screen { aspect-ratio: 16 / 10; border-radius: var(--radius); }
-.card__body { padding: 22px 10px 0; }
+.card__body { padding: 22px calc(var(--inset) - 12px) 0; }
 .card__body p { margin-top: 6px; color: var(--ink-2); font-size: 15.5px; line-height: 1.5; }
 .card__tag { position: absolute; top: 24px; right: 24px; color: var(--ink-3); font-size: 12px; z-index: 1; }
 
@@ -423,10 +424,9 @@ h3 { font-size: 21px; font-weight: 600; letter-spacing: -0.01em; }
   box-shadow: 0 6px 18px -6px rgba(2, 9, 12, 0.6);
 }
 
-.stage img { transition: opacity 0.5s var(--ease), transform 0.9s var(--ease), filter 0.5s; }
-.stage .stage__face { transition: opacity 0.4s; }
-.stage.is-swapping img { opacity: 0; transform: scale(0.96) translateY(10px); filter: blur(8px); }
-.stage.is-swapping .stage__face { opacity: 0; }
+/* photo and face fade together, as one group, so the eyes never float over a see-through body */
+.stage__body { display: block; position: relative; transform-origin: 50% 70%; transition: opacity 0.5s var(--ease), transform 0.9s var(--ease), filter 0.5s; }
+.stage.is-swapping .stage__body { opacity: 0; transform: scale(0.96) translateY(10px); filter: blur(8px); }
 
 @media (max-width: 900px) {
   .coats__grid { grid-template-columns: 1fr; }
@@ -444,7 +444,7 @@ h3 { font-size: 21px; font-weight: 600; letter-spacing: -0.01em; }
 }
 .tile:hover { border-color: var(--line-2); }
 .tile__screen { aspect-ratio: 2 / 1; border-radius: var(--radius); }
-.tile__text { padding: 0 12px; }
+.tile__text { padding: 0 calc(var(--inset) - 12px); }
 .tile__text p { margin-top: 8px; color: var(--ink-2); font-size: 15.5px; line-height: 1.55; }
 .tile--wide { grid-column: span 2; display: grid; grid-template-columns: 1.25fr 1fr; align-items: center; gap: 28px; padding: 12px 24px 12px 12px; }
 .tile--wide .tile__screen { aspect-ratio: 2 / 1; }
@@ -634,7 +634,7 @@ h3 { font-size: 21px; font-weight: 600; letter-spacing: -0.01em; }
 }
 .stage--product { margin: 4px 6% -6%; transition: transform 0.8s var(--ease); }
 .product:hover .stage--product { transform: translateY(-4px) scale(1.03); }
-.product__body { position: relative; padding: 0 20px 20px; display: flex; flex-direction: column; flex: 1; }
+.product__body { position: relative; padding: 0 var(--inset) var(--inset); display: flex; flex-direction: column; flex: 1; }
 .product__row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 .product__row h3 { font-size: 24px; }
 .product__price { font-size: 24px; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
@@ -862,14 +862,14 @@ html.is-locked { overflow: hidden; }
 .apps__title { font-size: clamp(28px, 3.4vw, 40px); letter-spacing: -0.02em; }
 .apps__grid { margin-top: 28px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
 .app {
-  position: relative; display: flex; flex-direction: column; padding: 28px;
+  position: relative; display: flex; flex-direction: column; padding: var(--inset);
   border-radius: var(--radius); border: 1px solid var(--line);
   background: linear-gradient(180deg, var(--surface-2), var(--surface));
   transition: border-color 0.3s, transform 0.3s var(--ease);
 }
 .app:hover { border-color: var(--line-2); transform: translateY(-3px); }
 .app.is-yours { border-color: rgba(207, 26, 77, 0.6); box-shadow: 0 30px 70px -40px rgba(207, 26, 77, 0.7); }
-.app__yours { display: none; position: absolute; top: 22px; right: 22px; font-size: 12px; color: #ff8aa3; padding: 6px 10px; border-radius: 999px; background: rgba(207, 26, 77, 0.14); }
+.app__yours { display: none; position: absolute; top: var(--inset); right: var(--inset); font-size: 12px; color: #ff8aa3; padding: 6px 10px; border-radius: 999px; background: rgba(207, 26, 77, 0.14); }
 .app.is-yours .app__yours { display: block; }
 .app__icon { width: 52px; height: 52px; display: grid; place-items: center; border-radius: 14px; background: rgba(237, 241, 243, 0.06); border: 1px solid var(--line); color: var(--ink); }
 .app__icon svg { width: 26px; height: 26px; }
@@ -892,7 +892,7 @@ html.is-locked { overflow: hidden; }
 .contact__title { font-size: clamp(40px, 5.6vw, 76px); line-height: 1; letter-spacing: -0.035em; }
 .contact__grid { margin-top: 44px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
 .reach {
-  position: relative; display: grid; gap: 6px; align-content: start; padding: 26px; text-align: left;
+  position: relative; display: grid; gap: 6px; align-content: start; padding: var(--inset); text-align: left;
   font: inherit; color: var(--ink); cursor: pointer;
   border-radius: var(--radius); border: 1px solid var(--line); background: linear-gradient(180deg, var(--surface-2), var(--surface));
   transition: border-color 0.3s, transform 0.3s var(--ease), box-shadow 0.3s;
@@ -937,6 +937,7 @@ html.is-locked { overflow: hidden; }
 .mono, .mono-input, .kicker, .field__label, .eyebrow, .steps__when, .model__price, .app__meta, .app__yours { font-variant-numeric: slashed-zero tabular-nums; font-feature-settings: "zero" 1, "tnum" 1; }
 /* 17. hang the quote marks: an opening quote sits outside the text edge */
 body { hanging-punctuation: first allow-end last; }
-.hang { text-indent: -0.42em; }
+.hang-q { margin-left: -0.42em; } /* every other browser: the opening quote sits just outside the text edge */
+@supports (hanging-punctuation: first) { .hang-q { margin-left: 0; } } /* Safari does it by itself */
 /* 9. highlights stick out */
 mark { background: rgba(207, 26, 77, 0.22); color: var(--ink); padding: 0 0.2em; border-radius: 4px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }

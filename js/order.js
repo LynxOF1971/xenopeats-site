@@ -326,6 +326,7 @@
     $("trackLine").textContent = line;
     $("trackItem").textContent = `${o.model} × ${o.qty} · ${tk(o.total)} · ${o.ref}`;
     $("trackNote").textContent = o.note || "";
+    if (window.hangQuotes) window.hangQuotes($("trackNote"));
     $("trackSteps").innerHTML = STEPS.map((s, i) => `
       <li class="${cancelled ? "" : i < at ? "is-done" : i === at ? "is-now" : ""}">
         <span class="steps__dot"></span>

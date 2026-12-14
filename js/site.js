@@ -549,6 +549,10 @@
   const FW = 256, FH = 128; // css size of a stage face before it is warped onto the screen
   function makeStage(fig) {
     const img = fig.querySelector("img"), canvas = fig.querySelector(".stage__face");
+    // the photo and the face drawn on its screen sit in one box, so a coat change fades them as one piece
+    const body = document.createElement("span");
+    body.className = "stage__body";
+    img.before(body); body.append(img, canvas);
     canvas.style.width = FW + "px"; canvas.style.height = FH + "px";
     const face = new Face(canvas, { fixed: [FW, FH] });
     const place = () => {
@@ -976,6 +980,27 @@
   }
   requestAnimationFrame(loop);
 })();
+
+// Hang the quote marks: a text block that opens with a quote gets the mark moved just outside its edge,
+// so the words, not the mark, line up with the text above and below. window.hangQuotes(el) does it for text added later.
+window.hangQuotes = (root = document.body) => {
+  const OPEN = /^[“‘"'«„]/;
+  const blocks = root.matches && root.matches("p, h1, h2, h3, li, blockquote, figcaption") ? [root] : root.querySelectorAll("p, h1, h2, h3, li, blockquote, figcaption");
+  for (const el of blocks) {
+    if (el.querySelector(":scope > .hang-q")) continue;
+    const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    let n = walk.nextNode();
+    while (n && !n.textContent.trim()) n = walk.nextNode();
+    if (!n) continue;
+    const lead = n.textContent.match(/^\s*/)[0].length;
+    if (!OPEN.test(n.textContent.slice(lead))) continue;
+    const mark = n.splitText(lead).splitText(1).previousSibling;
+    const span = document.createElement("span");
+    span.className = "hang-q";
+    mark.replaceWith(span); span.append(mark);
+  }
+};
+window.hangQuotes();
 
 // downloads: put the visitor's own device first and mark it
 (() => {
