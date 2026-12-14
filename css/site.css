@@ -704,9 +704,20 @@ html.is-locked { overflow: hidden; }
 .model img { width: 100%; height: auto; aspect-ratio: 12 / 13; object-fit: cover; -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 60%, rgba(0,0,0,0.844) 70.0%, rgba(0,0,0,0.5) 80.0%, rgba(0,0,0,0.156) 90.0%, transparent 100%); mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 60%, rgba(0,0,0,0.844) 70.0%, rgba(0,0,0,0.5) 80.0%, rgba(0,0,0,0.156) 90.0%, transparent 100%); }
 .model__name { font-weight: 600; font-size: 15px; }
 .model__price { color: var(--ink-3); font-size: 12px; }
-.model:has(input:checked) { border-color: var(--crimson-hi); background: linear-gradient(180deg, rgba(181, 16, 63, 0.14), var(--surface-2)); box-shadow: 0 0 0 1px var(--crimson-hi) inset; }
-.model:has(input:checked) .model__price { color: var(--ink); }
-.model:has(input:focus-visible) { outline: 2px solid var(--ink); outline-offset: 2px; }
+.model.is-on { border-color: var(--crimson-hi); background: linear-gradient(180deg, rgba(181, 16, 63, 0.14), var(--surface-2)); box-shadow: 0 0 0 1px var(--crimson-hi) inset; }
+.model.is-on .model__price { color: var(--ink); }
+/* a coat tile: tap the picture to pick one, then − / + for more */
+.model__pick { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; border-radius: 14px; }
+.model__pick:disabled { cursor: not-allowed; }
+.qty.qty--mini { margin-top: 8px; padding: 2px; gap: 0; max-width: 100%; }
+.qty.qty--mini button { width: 28px; height: 28px; font-size: 17px; flex: none; }
+.qty.qty--mini output { min-width: 18px; font-size: 14px; }
+@media (max-width: 600px) {
+  .qty.qty--mini button { width: 22px; height: 26px; font-size: 16px; }
+  .qty.qty--mini output { min-width: 14px; font-size: 13px; }
+}
+.model.is-on .qty--mini { border-color: rgba(207, 26, 77, 0.55); }
+.models__hint { margin-top: 10px; font-size: 13.5px; color: var(--ink-3); }
 
 .qty { display: inline-flex; align-items: center; border: 1px solid var(--line-2); border-radius: 999px; padding: 4px; }
 .qty button { width: 36px; height: 36px; border-radius: 50%; font-size: 20px; line-height: 1; color: var(--ink-2); transition: background-color 0.2s, color 0.2s; }

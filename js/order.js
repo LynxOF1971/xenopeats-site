@@ -49,7 +49,13 @@
   for (const w of ["bkash", "nagad"]) if (!SHOP[w]) form.querySelector(`.way--${w}`)?.remove();
   form.querySelector(".ways").style.setProperty("--n", form.querySelectorAll(".way").length);
 
-  let model = MODELS[0], qty = 1;
+  // the basket: how many of each coat, e.g. { xeno: 1, moo: 2 }. One order can mix coats, up to 10 Xenos.
+  const MAX = 10;
+  let cart = { xeno: 1 };
+  const chosen = () => MODELS.filter((m) => cart[m.key] > 0).map((m) => ({ m, n: cart[m.key] }));
+  const count = () => chosen().reduce((a, c) => a + c.n, 0);
+  const total = () => chosen().reduce((a, c) => a + c.n * c.m.price, 0);
+  const listText = () => chosen().map((c) => `${c.m.name} × ${c.n}`).join(", ");
 
   /* ---------- stock, from the "Stock" tab of the sheet ---------- */
   // name -> how many are left; null or missing means not counted (always orderable)
@@ -80,16 +86,14 @@
         tag.hidden = !tag.textContent;
         tag.classList.toggle("is-low", !out);
       }
-      const opt = pick.querySelector(`input[value="${m.key}"]`);
-      if (opt) {
-        opt.disabled = out;
-        const label = opt.closest(".model");
-        label.classList.toggle("is-sold", out);
-        label.querySelector(".model__price").textContent = out ? "Sold out" : n <= 3 ? `${tk(m.price)} · ${n} left` : tk(m.price);
+      const tile = pick.querySelector(`[data-key="${m.key}"]`);
+      if (tile) {
+        tile.classList.toggle("is-sold", out);
+        tile.querySelector(".model__price").textContent = out ? "Sold out" : n <= 3 ? `${tk(m.price)} · ${n} left` : tk(m.price);
       }
+      cart[m.key] = Math.min(cart[m.key] || 0, Math.max(0, n));   // never more than we have
     }
-    if (left(model) < 1 && firstFree()) { model = firstFree(); form.elements.model.value = model.key; }
-    qty = Math.max(1, Math.min(qty, left(model)));
+    if (!count() && firstFree()) cart[firstFree().key] = 1;
     if (sheet.open) update();
   }
 
@@ -97,46 +101,60 @@
 
   const pick = $("modelPick");
   pick.innerHTML = MODELS.map((m) => `
-    <label class="model">
-      <input type="radio" name="model" value="${m.key}">
-      <img src="${m.img}" alt="" width="120" height="130" loading="lazy">
-      <span class="model__name">${m.name}</span>
-      <span class="model__price mono">${tk(m.price)}</span>
-    </label>`).join("");
-  pick.addEventListener("change", (e) => {
-    model = MODELS.find((m) => m.key === e.target.value);
-    qty = Math.max(1, Math.min(qty, left(model)));
-    update();
-  });
+    <div class="model" data-key="${m.key}">
+      <button type="button" class="model__pick" data-add="${m.key}" aria-label="Add a ${m.name}">
+        <img src="${m.img}" alt="" width="120" height="130" loading="lazy">
+        <span class="model__name">${m.name}</span>
+        <span class="model__price mono">${tk(m.price)}</span>
+      </button>
+      <div class="qty qty--mini" role="group" aria-label="How many ${m.name}">
+        <button type="button" data-step="-1" data-key="${m.key}" aria-label="One ${m.name} less">−</button>
+        <output aria-live="polite">0</output>
+        <button type="button" data-step="1" data-key="${m.key}" aria-label="One ${m.name} more">+</button>
+      </div>
+    </div>`).join("");
 
+  const room = (m) => Math.min(left(m) - (cart[m.key] || 0), MAX - count());   // how many more of this coat fit
   form.addEventListener("click", (e) => {
-    const b = e.target.closest("[data-qty]");
-    if (!b) return;
-    qty = Math.min(10, left(model), Math.max(1, qty + +b.dataset.qty));
+    const add = e.target.closest("[data-add]"), step = e.target.closest("[data-step]");
+    if (!add && !step) return;
+    const key = add ? add.dataset.add : step.dataset.key, m = MODELS.find((x) => x.key === key);
+    if (!m) return;
+    const d = add ? (cart[m.key] ? 0 : 1) : +step.dataset.step;   // tapping a coat picks one; the steppers change it
+    if (d > 0 && room(m) < 1) return;
+    cart[m.key] = Math.max(0, (cart[m.key] || 0) + d);
     update();
   });
 
   const way = () => form.elements.way.value;
 
   function update() {
-    const w = way(), paid = w !== "whatsapp", total = model.price * qty;
-    $("qty").textContent = qty;
-    $("sheetTitle").textContent = "Your " + model.name;
-    $("sumItem").textContent = `${model.name} × ${qty}`;
-    $("sumTotal").textContent = tk(total);
+    const w = way(), paid = w !== "whatsapp", n = count(), sum = total();
+    for (const m of MODELS) {
+      const tile = pick.querySelector(`[data-key="${m.key}"]`), k = cart[m.key] || 0;
+      tile.classList.toggle("is-on", k > 0);
+      tile.querySelector("output").textContent = k;
+      tile.querySelector('[data-step="-1"]').disabled = k < 1;
+      tile.querySelector('[data-step="1"]').disabled = room(m) < 1;
+      tile.querySelector(".model__pick").disabled = left(m) < 1;
+    }
+    const one = chosen().length === 1 && n === 1;
+    $("sheetTitle").textContent = n === 0 ? "Pick your Xeno" : one ? "Your " + chosen()[0].m.name : `Your ${n} Xenos`;
+    $("sumItem").textContent = n ? listText() : "Nothing picked yet";
+    $("sumTotal").textContent = tk(sum);
     $("sumSub").textContent = paid
-      ? `${tk(SHOP.advance)} now by ${wayName[w]} · ${tk(total - SHOP.advance)} when it arrives · free delivery`
+      ? `${tk(SHOP.advance)} now by ${wayName[w]} · ${tk(Math.max(0, sum - SHOP.advance))} when it arrives · free delivery`
       : "No payment now. Free delivery in 3–5 days, confirmed on WhatsApp.";
     $("payBox").hidden = !paid;
     if (paid) {
       form.querySelector("[data-way-name]").textContent = wayName[w];
       $("payNum").firstElementChild.textContent = SHOP[w];
     }
-    const none = left(model) < 1;
+    const none = !firstFree();
     $("orderSubmit").textContent = none ? "Sold out" : paid ? "Confirm order" : "Continue on WhatsApp";
-    $("orderSubmit").disabled = none;
-    $("orderError").textContent = none ? "Every coat is sold out right now. Message us on WhatsApp and we will tell you when the next ones are ready." : "";
-    form.querySelector('[data-qty="1"]').disabled = qty >= Math.min(10, left(model));
+    $("orderSubmit").disabled = none || n === 0;
+    $("orderError").textContent = none ? "Every coat is sold out right now. Message us on WhatsApp and we will tell you when the next ones are ready."
+      : n >= MAX ? `Up to ${MAX} Xenos in one order. For more, message us on WhatsApp.` : "";
   }
   form.addEventListener("change", (e) => { if (e.target.name === "way") update(); });
 
@@ -151,9 +169,10 @@
 
   function lock(on) { document.documentElement.classList.toggle("is-locked", on); }
   function openOrder(key) {
-    model = MODELS.find((m) => m.key === key) || model;
-    if (left(model) < 1) model = firstFree() || model;
-    form.elements.model.value = model.key;
+    // the coat they clicked joins the basket (what they picked before stays)
+    const m = MODELS.find((x) => x.key === key);
+    if (m && left(m) > 0 && !cart[m.key] && count() < MAX) cart[m.key] = 1;
+    if (!count() && firstFree()) cart[firstFree().key] = 1;
     form.hidden = false; done.hidden = true;
     update();
     if (track.open) track.close();
@@ -181,6 +200,7 @@
   function valid() {
     const f = form.elements;
     for (const el of form.querySelectorAll(".is-bad")) el.classList.remove("is-bad");
+    if (!count()) return fail("Pick at least one Xeno.");
     if (f.name.value.trim().length < 2) return fail("Please write your name.", f.name);
     if (!phoneOk(f.phone.value)) return fail("Please check the phone number, like 01712345678.", f.phone);
     if (f.address.value.trim().length < 8) return fail("Please write the full delivery address.", f.address);
@@ -194,7 +214,7 @@
   function order() {
     const f = form.elements, w = way();
     return {
-      ref: newRef(), model: model.name, qty, total: model.price * qty,
+      ref: newRef(), items: chosen().map((c) => `${c.m.name}:${c.n}`).join(","), list: listText(), qty: count(), total: total(),
       name: f.name.value.trim(), phone: f.phone.value.trim(), address: f.address.value.trim().replace(/\s+/g, " "),
       method: wayName[w],
       sender: w === "whatsapp" ? "" : f.sender.value.trim(),
@@ -207,7 +227,9 @@
     const lines = [
       `Hi Xenopeats! I want to order:`,
       ``,
-      `${o.model} × ${o.qty} — ${tk(o.total)}`,
+      ...chosen().map((c) => `${c.m.name} × ${c.n} — ${tk(c.n * c.m.price)}`),
+      ...(chosen().length > 1 ? [`Total: ${tk(o.total)}`] : []),
+      ``,
       `Name: ${o.name}`,
       `Phone: ${o.phone}`,
       `Address: ${o.address}`,
@@ -233,9 +255,8 @@
   function soldOut(res) {
     if (!res || res.error !== "sold out") return false;
     stock = res.stock || stock; applyStock();
-    const n = left(model);
-    fail(n > 0 ? `Sorry, only ${n} ${model.name} left. Change the quantity and try again.`
-      : `Sorry, ${model.name} just sold out. Please pick another coat.`);
+    fail(count() ? "Sorry, some coats just ran low, so we changed your basket to what we have. Check it and send again."
+      : "Sorry, those coats just sold out. Please pick another one.");
     return true;
   }
 
@@ -324,7 +345,7 @@
     box.classList.toggle("is-cancelled", cancelled);
     $("trackTitle").textContent = title;
     $("trackLine").textContent = line;
-    $("trackItem").textContent = `${o.model} × ${o.qty} · ${tk(o.total)} · ${o.ref}`;
+    $("trackItem").textContent = `${o.items || `${o.model} × ${o.qty}`} · ${tk(o.total)} · ${o.ref}`;
     $("trackNote").textContent = o.note || "";
     if (window.hangQuotes) window.hangQuotes($("trackNote"));
     $("trackSteps").innerHTML = STEPS.map((s, i) => `

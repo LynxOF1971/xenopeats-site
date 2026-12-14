@@ -28,7 +28,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="preload" as="image" href="img/xeno_dark.webp">
-<link rel="stylesheet" href="css/site.css?v=20261214b">
+<link rel="stylesheet" href="css/site.css?v=20261214c">
 </head>
 <body>
 
@@ -602,18 +602,10 @@
 
     <div class="sheet__body">
       <fieldset class="field">
-        <legend class="field__label">1 · Choose your coat</legend>
+        <legend class="field__label">1 · Choose your coats</legend>
         <div class="models" id="modelPick"></div>
+        <p class="models__hint">Want different coats? Add each one you like: one order can mix them.</p>
       </fieldset>
-
-      <div class="field field--row">
-        <span class="field__label">Quantity</span>
-        <div class="qty">
-          <button type="button" data-qty="-1" aria-label="One less">−</button>
-          <output id="qty" aria-live="polite">1</output>
-          <button type="button" data-qty="1" aria-label="One more">+</button>
-        </div>
-      </div>
 
       <fieldset class="field">
         <legend class="field__label">2 · Where should it go?</legend>
@@ -704,7 +696,7 @@
   </form>
 </dialog>
 
-<script src="js/site.js?v=20261214b"></script>
-<script src="js/order.js?v=20261214b"></script>
+<script src="js/site.js?v=20261214c"></script>
+<script src="js/order.js?v=20261214c"></script>
 </body>
 </html>
