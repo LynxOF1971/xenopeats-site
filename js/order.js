@@ -16,7 +16,7 @@
   };
 
   const MODELS = [
-    { key: "xeno", name: "Xeno", price: 3500, img: "img/xeno_dark.webp" },
+    { key: "xeno", name: "Xeno", price: 3500, img: "img/xeno_dark.webp?v=2" },
     { key: "halum", name: "Halum", price: 3500, img: "img/halum_dark.webp?v=3" },
     { key: "moo", name: "Moo", price: 3000, img: "img/moo_dark.webp" },
     { key: "noodle", name: "Noodle", price: 3000, img: "img/noodle_dark.webp?v=3" },

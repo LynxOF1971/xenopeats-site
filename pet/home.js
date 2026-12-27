@@ -5,6 +5,12 @@
   const $ = (id) => document.getElementById(id);
   const web = window.xeno.platform === 'web';
   if (window.xeno.platform === 'win32') document.body.classList.add('win');
+  // the Microsoft Store build: updates come from the Store, and start-at-login is Windows' own setting
+  if (window.xeno.store) {
+    document.body.classList.add('store');
+    const upd = document.getElementById('updBtn');
+    if (upd) upd.href = 'ms-windows-store://downloadsandupdates';
+  }
   if (web) document.body.classList.add('web');
   let settings = await window.xeno.settings();
   $('ver').textContent = 'Version ' + (await window.xeno.version());

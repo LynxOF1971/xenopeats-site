@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'self'">
-<title>xenoPet · control your Xeno</title><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#101417"><link rel="icon" href="icon.png"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png"><meta name="description" content="Control your Xeno from Chrome or Edge: faces, character, alarms, Find my Xeno and its live screen. Nothing to install."><meta name="referrer" content="strict-origin-when-cross-origin"><meta property="og:type" content="website"><meta property="og:url" content="https://www.xenopeats.com/pet/"><meta property="og:title" content="xenoPet · control your Xeno"><meta property="og:description" content="Control your Xeno from Chrome or Edge: faces, character, alarms, Find my Xeno and its live screen. Nothing to install."><meta property="og:image" content="https://www.xenopeats.com/img/preview.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<title>xenoPet · control your Xeno</title><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#101417"><link rel="icon" href="icon.png?v=1.2.2"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png?v=1.2.2"><meta name="description" content="Control your Xeno from Chrome or Edge: faces, character, alarms, Find my Xeno and its live screen. Nothing to install."><meta name="referrer" content="strict-origin-when-cross-origin"><meta property="og:type" content="website"><meta property="og:url" content="https://www.xenopeats.com/pet/"><meta property="og:title" content="xenoPet · control your Xeno"><meta property="og:description" content="Control your Xeno from Chrome or Edge: faces, character, alarms, Find my Xeno and its live screen. Nothing to install."><meta property="og:image" content="https://www.xenopeats.com/img/preview.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <style>
   /* The Android app's colours (MainActivity.useTheme): dark by default, light to match the system or by choice */
   :root, [data-theme="dark"] {
@@ -41,6 +41,7 @@
   body { hanging-punctuation: first allow-end last; }
   body:not(.web) .web-only { display: none !important; }
   body.web .desk-only { display: none !important; }
+  body.store .not-store { display: none !important; }
 
   /* ---------- the rail ---------- */
   aside { background: var(--rail); border-right: 1px solid var(--line); display: flex; flex-direction: column; padding: 46px 14px 16px; -webkit-app-region: drag; transition: background .3s; }
@@ -444,7 +445,7 @@
       <label class="row"><span class="t"><b>Talk now and then</b><small>Hellos, the hour, and stretch reminders</small></span><span class="switch"><input type="checkbox" data-key="chatty"><i></i></span></label>
       <label class="row"><span class="t"><b>Nap when you're away</b><small>Sleeps after 3 minutes without the mouse or keys</small></span><span class="switch"><input type="checkbox" data-key="sleepIdle"><i></i></span></label>
       <div class="row"><span class="t"><b>Size</b><small>How big Xeno is on your screen</small></span><input type="range" min="0.6" max="1.8" step="0.05" id="size"></div>
-      <label class="row desk-only"><span class="t"><b>Start with the computer</b><small>xenoPet is there when you log in</small></span><span class="switch"><input type="checkbox" data-key="atLogin"><i></i></span></label>
+      <label class="row desk-only not-store"><span class="t"><b>Start with the computer</b><small>xenoPet is there when you log in</small></span><span class="switch"><input type="checkbox" data-key="atLogin"><i></i></span></label>
     </div>
     <p class="note">Drag Xeno to pick it up and throw it, click it for hearts, hold it still for 3 seconds to open this window<span class="desk-only">, right-click for the menu</span>.</p>
   </section>
@@ -471,7 +472,7 @@
     </div>
     <h2>About</h2>
     <div class="card rows">
-      <div class="row"><span class="t"><b>xenoPet</b><small id="ver"></small></span><a class="btn ghost" href="https://www.xenopeats.com/#apps" target="_blank">Check for updates</a></div>
+      <div class="row"><span class="t"><b>xenoPet</b><small id="ver"></small></span><a class="btn ghost" id="updBtn" href="https://www.xenopeats.com/#apps" target="_blank">Check for updates</a></div>
       <div class="row desk-only"><span class="t"><b>Use it in your browser</b><small>The same xenoPet at xenopeats.com/pet, nothing to install</small></span><a class="btn ghost" href="https://www.xenopeats.com/pet/" target="_blank">Open in browser</a></div>
       <div class="row web-only"><span class="t"><b>Get the app for Mac and Windows</b><small>The screen bot over every app, and it starts with your computer</small></span><a class="btn ghost" href="https://www.xenopeats.com/#apps" target="_blank">Download</a></div>
       <div class="row"><span class="t"><b>Need help?</b><small>Message the Xenopeats team on WhatsApp</small></span><a class="btn ghost" href="https://wa.me/8801580849902" target="_blank">WhatsApp</a></div>
@@ -491,7 +492,7 @@
     <button class="btn ghost" id="getAppStay">Keep Xeno in the browser</button>
   </div>
 </div></div>
-<script src="web.js?v=1.2.1"></script><script src="draw.js?v=1.2.1"></script><script src="link.js?v=1.2.1"></script>
-<script src="home.js?v=1.2.1"></script>
+<script src="web.js?v=1.2.2"></script><script src="draw.js?v=1.2.2"></script><script src="link.js?v=1.2.2"></script>
+<script src="home.js?v=1.2.2"></script>
 </body>
 </html>

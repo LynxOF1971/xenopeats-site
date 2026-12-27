@@ -28,7 +28,7 @@
       return settings;
     },
     onSettings: (f) => hub.settings.push(f),
-    version: async () => '1.2.1 (browser)',
+    version: async () => '1.2.2 (browser)',
     doThis: (what, text) => tellPets('do', what, text, true),
 
     linkXeno: () => {
@@ -108,7 +108,7 @@
 
   function makeFrame(doc) {
     const f = doc.createElement('iframe');
-    f.src = new URL('pet.html?v=1.2.1', location.href).href;
+    f.src = new URL('pet.html?v=1.2.2', location.href).href;
     f.title = 'Xeno';
     f.setAttribute('allowtransparency', 'true');
     return f;

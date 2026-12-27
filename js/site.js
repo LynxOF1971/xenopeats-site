@@ -527,7 +527,7 @@
     [0.34942, 0.35556, 0.56127, 0.37903, 0.55990, 0.48866, 0.35265, 0.46120],
   ];
   const COATS = [
-    { src: "img/xeno_dark.webp", alt: "Xeno with white fur and ice-blue crystals", note: "White fur and ice-blue crystals. The one from the poster." },
+    { src: "img/xeno_dark.webp?v=2", alt: "Xeno with white fur and ice-blue crystals", note: "White fur and ice-blue crystals. The one from the poster." },
     { src: "img/moo_dark.webp", alt: "Moo, a Xeno dressed as a spotted cow with golden horns", note: "A spotted cow with golden horns, grazing on little bushes." },
     { src: "img/halum_dark.webp?v=3", alt: "Halum, a Xeno dressed as an orange tiger with black stripes and round ears", note: "Halum the tiger: orange stripes, round ears, a little grass to prowl in." },
     { src: "img/noodle_dark.webp?v=3", alt: "Noodle, a Xeno dressed as a giraffe with golden fur, brown spots and little horns", note: "Noodle the giraffe: golden fur, brown spots and little horns." },

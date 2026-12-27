@@ -5,7 +5,7 @@
   const GLOW = '#f4f8ff', DARK = '#07090b';
 
   const LOOKS = {
-    xeno:   { name: 'Xeno',   body: '#f5f7fb', shade: '#c9d1de', fur: true,  horns: '#eef1f7', legs: '#e8ecf3' },
+    xeno:   { name: 'Xeno',   body: '#f5f7fb', shade: '#c9d1de', fur: true,  legs: '#e8ecf3' },
     moo:    { name: 'Moo',    body: '#eaf0f0', shade: '#b9c4c6', spots: '#7f878c', horns: '#e2a72a', legs: '#dfe6e6' },
     halum:  { name: 'Halum',  body: '#ef7b2d', shade: '#c55716', stripes: '#1d1b1a', belly: '#f4ebdd', ears: true, legs: '#f4ebdd' },
     noodle: { name: 'Noodle', body: '#f0b64b', shade: '#c98b26', spots: '#8b3e1f', knobs: true, legs: '#e9ab40' },
@@ -92,8 +92,7 @@
     arm(ctx, a - 3, cy + 10, 1, p.armR || 0, L);
 
     // Horns, ears and knobs
-    if (L.horns && p.look === 'moo') { horn(ctx, -a * 0.62, cy - b * 0.72, -1, L.horns, 34); horn(ctx, a * 0.62, cy - b * 0.72, 1, L.horns, 34); }
-    if (L.horns && p.look === 'xeno') { horn(ctx, -a * 0.6, cy - b * 0.78, -1, L.horns, 18); horn(ctx, a * 0.6, cy - b * 0.78, 1, L.horns, 18); }
+    if (L.horns) { horn(ctx, -a * 0.62, cy - b * 0.72, -1, L.horns, 34); horn(ctx, a * 0.62, cy - b * 0.72, 1, L.horns, 34); }
     if (L.ears) {
       for (const d of [-1, 1]) {
         ctx.beginPath(); ctx.arc(d * a * 0.62, cy - b * 0.8, 15, 0, Math.PI * 2); ctx.fillStyle = L.body; ctx.fill();
